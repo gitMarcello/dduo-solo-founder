@@ -758,7 +758,10 @@ def test_init_requires_key_and_initializes_project(monkeypatch, tmp_path):
         str(project["id"]), {"OPENAI_API_KEY": "key"}
     )
     monkeypatch.setattr(launcher, "start_stack", lambda *args, **kwargs: None)
-    monkeypatch.setattr(launcher, "_api_request", lambda *args, **kwargs: {})
+    monkeypatch.setattr(launcher, "_api_healthy", lambda *args: False)
+    monkeypatch.setattr(launcher, "_api_request", lambda *args, **kwargs: {
+        "id": project["id"], "registered": True, "state": "updated",
+    })
     result = runner.invoke(
         launcher.app, ["init", "--yes", "--name", "Demo", "--project-root", str(tmp_path)]
     )
@@ -774,12 +777,12 @@ def test_start_stack_success_compose_failure_and_timeout(monkeypatch):
     project = {"id": "p", "api_port": 1, "web_port": 2}
     monkeypatch.setattr(launcher, "ensure_cli_bridge", lambda: "token")
     monkeypatch.setattr(launcher, "_api_healthy", lambda *args: False)
-    monkeypatch.setattr(launcher, "compose", lambda *args: SimpleNamespace(returncode=9))
+    monkeypatch.setattr(launcher, "compose", lambda *args, **kwargs: SimpleNamespace(returncode=9))
     with pytest.raises(typer.Exit) as failed:
         launcher.start_stack(Path("."), project)
     assert failed.value.exit_code == 9
 
-    monkeypatch.setattr(launcher, "compose", lambda *args: SimpleNamespace(returncode=0))
+    monkeypatch.setattr(launcher, "compose", lambda *args, **kwargs: SimpleNamespace(returncode=0))
     monkeypatch.setattr(launcher, "_api_healthy", lambda *args: True)
     launcher.start_stack(Path("."), project)
 
@@ -829,7 +832,7 @@ def test_start_stack_respects_remote_boundary_retirement_and_explicit_build(monk
     monkeypatch.setattr(
         launcher,
         "compose",
-        lambda _project, *args: commands.append(args) or SimpleNamespace(returncode=0),
+        lambda _project, *args, **kwargs: commands.append(args) or SimpleNamespace(returncode=0),
     )
     clock = iter((0.0, 1.0, 2.0))
     monkeypatch.setattr(launcher.time, "monotonic", lambda: next(clock))

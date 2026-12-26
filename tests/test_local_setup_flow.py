@@ -254,6 +254,33 @@ def test_activation_failure_keeps_secret_and_returns_safe_repair(
     assert "sensitive" not in json.dumps(result)
 
 
+def test_exhausted_network_retries_browserless_on_same_identity(setup_host, tmp_path, monkeypatch):
+    _, source = configured_source(tmp_path)
+    setup_host.authenticated = True
+    run = launcher.subprocess.run
+
+    def exhausted(*args, **kwargs):
+        return SimpleNamespace(
+            returncode=1, stdout="sensitive data",
+            stderr="all predefined address pools have been fully subnetted sk-sensitive",
+        )
+
+    monkeypatch.setattr(launcher.subprocess, "run", exhausted)
+    failed = launcher.start_local_setup(
+        setup_host.root, provider="codex", reuse_key_from_project=source["id"],
+    )
+    assert failed["activation_error"] == launcher.NETWORK_EXHAUSTED
+    assert "sensitive" not in json.dumps(failed)
+    assert setup_host.browser[0].endswith("#network-exhausted")
+    config = project_config.load_project(setup_host.root)
+    secrets = project_secrets.load_project_secrets(config["id"])
+    monkeypatch.setattr(launcher.subprocess, "run", run)
+    repaired = launcher.start_local_setup(setup_host.root, provider="codex")
+    assert repaired["status"]["project"]["ready"]
+    assert project_config.load_project(setup_host.root) == config
+    assert project_secrets.load_project_secrets(config["id"]) == secrets
+
+
 @pytest.mark.parametrize("kind", ["copied", "remote"])
 def test_setup_rejects_copied_or_remote_identity_without_mutation(setup_host, tmp_path, kind):
     source_root, source = configured_source(tmp_path)

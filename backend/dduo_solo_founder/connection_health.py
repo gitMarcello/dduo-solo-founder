@@ -50,6 +50,10 @@ def sleep_connection_notice(status: dict, *, remote: bool = False) -> dict | Non
         reason = "sleep_waiting"
         message = "Memory consolidation is waiting after an execution failure; saved turns remain queued."
         action = "Explain the failure and retry state; do not claim that consolidation has recovered."
+    elif not remote and status.get("reason") == "project_missing":
+        reason = "project_missing"
+        message = "L’attivazione della memoria di questo progetto è incompleta."
+        action = "Offer open_setup for this folder and select Completa attivazione, then verify with check_setup."
     else:
         reason = "memory_status_unavailable"
         message = "dDuo cannot verify the project's memory service. Do not claim it is connected."

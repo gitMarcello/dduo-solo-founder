@@ -8,7 +8,7 @@ unpriced instead of being guessed.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 from types import MappingProxyType
@@ -22,6 +22,7 @@ SEPTEMBER_API_PRICING_VERSION = "api-list-prices-2026-09-05"
 LATE_SEPTEMBER_API_PRICING_VERSION = "api-list-prices-2026-09-22"
 OCTOBER_API_PRICING_VERSION = "api-list-prices-2026-10-23"
 NOVEMBER_API_PRICING_VERSION = "api-list-prices-2026-11-17"
+DECEMBER_API_PRICING_VERSION = "api-list-prices-2026-12-26"
 EMBEDDING_PRICING_VERSION = "openai-text-embedding-3-large-2026-08"
 EMBEDDING_PRICE_PER_MILLION = Decimal("0.13")
 
@@ -404,10 +405,47 @@ _CLAUDE_HAIKU_45 = _price(
 
 # Every accepted identifier is explicit.  There is intentionally no prefix or
 # fuzzy matching: a new provider model must ship with a new immutable snapshot.
+# Standard token prices and request limits checked on 2026-12-26.
+# https://developers.openai.com/api/docs/models/gpt-6.3-astra
+# https://platform.claude.com/docs/en/models/overview
+# https://platform.claude.com/docs/en/about-claude/pricing
+# Each ID gets its own immutable record, including when a rate card is shared.
+_OPENAI_ASTRA_63 = replace(
+    _OPENAI_ASTRA_62, canonical_model="gpt-6.3-astra", pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+_CLAUDE_FABLE_52 = _price(
+    "anthropic",
+    "claude-fable-5-2",
+    input_rate="8",
+    cached_rate="0.20",
+    cache_write_rate="10",
+    output_rate="40",
+    context_window_tokens=1_000_000,
+    max_output_tokens=128_000,
+    pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+_CLAUDE_MYTHOS_52 = replace(_CLAUDE_FABLE_52, canonical_model="claude-mythos-5-2")
+_CLAUDE_OPUS_56 = replace(
+    _CLAUDE_OPUS_55, canonical_model="claude-opus-5-6", pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+_CLAUDE_SONNET_56 = replace(
+    _CLAUDE_SONNET_55, canonical_model="claude-sonnet-5-6", pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+_CLAUDE_MYTHOS_51 = replace(
+    _CLAUDE_FABLE_51, canonical_model="claude-mythos-5-1", max_output_tokens=128_000,
+    pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+_CLAUDE_MYTHOS_5 = replace(
+    _CLAUDE_FABLE_5, canonical_model="claude-mythos-5", max_output_tokens=128_000,
+    pricing_version=DECEMBER_API_PRICING_VERSION,
+)
+
+
 MODEL_PRICES: Mapping[tuple[Provider, str], ModelPrice] = MappingProxyType(
     {
         ("openai", "gpt-6-astra"): _OPENAI_ASTRA,
         ("openai", "gpt-6.1-sol"): _OPENAI_SOL_61,
+        ("openai", "gpt-6.3-astra"): _OPENAI_ASTRA_63,
         ("openai", "gpt-6.2-astra"): _OPENAI_ASTRA_62,
         ("openai", "gpt-6.2-sol"): _OPENAI_SOL_62,
         ("openai", "gpt-6.1-terra"): _OPENAI_TERRA_61,
@@ -417,6 +455,12 @@ MODEL_PRICES: Mapping[tuple[Provider, str], ModelPrice] = MappingProxyType(
         ("openai", "gpt-5.6-sol"): _OPENAI_SOL,
         ("openai", "gpt-5.6-terra"): _OPENAI_TERRA,
         ("openai", "gpt-5.6-luna"): _OPENAI_LUNA,
+        ("anthropic", "claude-fable-5-2"): _CLAUDE_FABLE_52,
+        ("anthropic", "claude-mythos-5-2"): _CLAUDE_MYTHOS_52,
+        ("anthropic", "claude-mythos-5-1"): _CLAUDE_MYTHOS_51,
+        ("anthropic", "claude-mythos-5"): _CLAUDE_MYTHOS_5,
+        ("anthropic", "claude-opus-5-6"): _CLAUDE_OPUS_56,
+        ("anthropic", "claude-sonnet-5-6"): _CLAUDE_SONNET_56,
         ("anthropic", "claude-fable-5"): _CLAUDE_FABLE_5,
         ("anthropic", "claude-fable-5-1"): _CLAUDE_FABLE_51,
         ("anthropic", "claude-opus-5-5"): _CLAUDE_OPUS_55,

@@ -3,7 +3,7 @@
 <a id="troubleshooting"></a>
 # Risoluzione dei problemi
 
-Guida per dDuo Solo Founder `0.2.0-beta.6`. Nell'uso normale non dovrebbe
+Guida per dDuo Solo Founder `0.2.0-beta.7`. Nell'uso normale non dovrebbe
 servire una diagnosi tecnica: il lavoro del progetto resta disponibile anche
 quando la memoria locale o remota è temporaneamente irraggiungibile.
 
@@ -129,6 +129,18 @@ attivare memoria e gestione del lavoro, lasciando l'alternativa di farne a meno.
 Se preferisci la dashboard, scegli **Setup > Apri Setup**. La
 pagina indica il prerequisito pertinente: Docker Desktop, chiave embedding,
 connessione del provider, permesso hook Codex o attivazione del progetto.
+
+Se Docker esaurisce le reti durante la prima attivazione, assegna a questo
+solo progetto una sottorete privata libera, senza sovrapposizioni con le reti
+locali o della VPN. Conserva descrittore, volumi e credenziali. Evita la pulizia
+globale delle reti. Riapri Setup nella stessa cartella e riprova. Se il servizio
+è già avviato ma manca la registrazione, scegli **Completa attivazione**.
+In alternativa, dalla cartella originale esegui `dduo-solo-founder init --yes`.
+
+Controlla con `check_setup`, poi apri una nuova chat e verifica
+`check_memory_connection` e `get_memory_status`. I turni completi in coda
+vengono ripresi gradualmente dagli hook dello stesso progetto e client.
+Un controllo positivo della memoria da solo non conferma il recupero dei turni.
 
 Per un VPS Linux nuovo, installa il runtime dal checkout della release con
 `./install.sh --headless`, equivalente a `--only core`: non installa adattatori

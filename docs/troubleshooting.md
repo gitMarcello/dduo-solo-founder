@@ -2,7 +2,7 @@
 
 # Troubleshooting
 
-Troubleshooting for dDuo Solo Founder `0.2.0-beta.6`.
+Troubleshooting for dDuo Solo Founder `0.2.0-beta.7`.
 
 Normal use should require no technical diagnosis. dDuo keeps project work
 available when its configured local or remote memory is temporarily unavailable.
@@ -122,6 +122,18 @@ project memory and Work, with continuing without memory as the alternative.
 If you prefer the dashboard, select **Setup > Open setup**. The
 page reports only the relevant prerequisite: Docker Desktop, the embeddings
 key, a provider connection, Codex hook permission, or project activation.
+
+If Docker runs out of networks during first activation, assign a free private
+subnet to this project only. Avoid overlaps with LAN and VPN routes. Keep the
+descriptor, volumes and credentials. Avoid global network cleanup. Reopen Setup
+in the same folder and retry. If the service is already running but registration
+is missing, select **Complete activation**. You can also run
+`dduo-solo-founder init --yes` in the original folder.
+
+Verify with `check_setup`, then open a fresh chat and check
+`check_memory_connection` and `get_memory_status`. Hooks for the same project
+and client gradually replay complete queued turns. Memory health alone cannot
+confirm that individual turns were recovered.
 
 For a fresh Linux VPS, install the runtime from the release checkout with
 `./install.sh --headless` (equivalent to `--only core`). This skips client

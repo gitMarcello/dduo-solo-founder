@@ -7,6 +7,7 @@ import pytest
 
 from dduo_solo_founder.pricing import (
     API_PRICING_VERSION,
+    DECEMBER_API_PRICING_VERSION,
     LATE_SEPTEMBER_API_PRICING_VERSION,
     MODEL_PRICES,
     NOVEMBER_API_PRICING_VERSION,
@@ -355,6 +356,13 @@ def test_astra_long_context_prices_the_whole_request_without_double_counting():
     ("model", "rates", "short_cost", "long_cost", "version"),
     [
         (
+            "gpt-6.3-astra",
+            ("8", "0.40", "10", "40"),
+            "1.856",
+            "3.512016",
+            DECEMBER_API_PRICING_VERSION,
+        ),
+        (
             "gpt-6.2-astra",
             ("8", "0.40", "10", "40"),
             "1.856",
@@ -455,11 +463,12 @@ def test_new_model_entries_do_not_reprice_older_models_or_guess_suffixes():
 
 
 @pytest.mark.parametrize("model,cost", [
+    ("gpt-6.3-astra", "22.432"),
     ("gpt-6.2-astra", "22.432"),
     ("gpt-6.2-sol", "5.608"),
     ("gpt-6.1-terra", "2.804"),
 ])
-def test_november_models_enforce_the_exact_input_and_output_limits(model, cost):
+def test_modern_openai_models_enforce_the_exact_input_and_output_limits(model, cost):
     usage = dict(provider="codex", model=model, cached_input_tokens=0, cache_write_input_tokens=0)
     at_limit = api_equivalent_cost(**usage, input_tokens=922_000, output_tokens=128_000)
     assert at_limit is not None and at_limit.cost_usd == Decimal(cost)
@@ -474,12 +483,18 @@ def test_november_models_enforce_the_exact_input_and_output_limits(model, cost):
 @pytest.mark.parametrize(
     ("model", "short_cost", "one_hour_cost", "output_rate"),
     [
+        ("claude-fable-5-2", "0.85", "0.97", "40"),
+        ("claude-mythos-5-2", "0.85", "0.97", "40"),
+        ("claude-mythos-5-1", "1.0625", "1.2125", "50"),
+        ("claude-mythos-5", "1.10", "1.25", "50"),
+        ("claude-opus-5-6", "0.43", "0.49", "20"),
+        ("claude-sonnet-5-6", "0.215", "0.245", "10"),
         ("claude-opus-5-5", "0.43", "0.49", "20"),
         ("claude-sonnet-5-5", "0.215", "0.245", "10"),
         ("claude-haiku-5-5", "0.011", "0.0125", "0.50"),
     ],
 )
-def test_claude_55_prices_cache_classes_and_enforces_request_limits(
+def test_claude_prices_cache_classes_and_enforces_request_limits(
     model, short_cost, one_hour_cost, output_rate
 ):
     usage = dict(provider="claude", model=model, input_tokens=30_000,
@@ -489,7 +504,9 @@ def test_claude_55_prices_cache_classes_and_enforces_request_limits(
     one_hour = api_equivalent_cost(**usage, cache_write_ttl="1h")
     assert short is not None and short.cost_usd == Decimal(short_cost)
     assert one_hour is not None and one_hour.cost_usd == Decimal(one_hour_cost)
-    assert short.pricing_version == one_hour.pricing_version == OCTOBER_API_PRICING_VERSION
+    version = OCTOBER_API_PRICING_VERSION if model.endswith("-5-5") else DECEMBER_API_PRICING_VERSION
+    assert short.pricing_version == one_hour.pricing_version == version
+    assert resolve_model_price("claude", f"{model}-future") is None
     assert short.canonical_model == model and short.canonical_provider == "anthropic"
     assert api_equivalent_cost(**usage) is None  # Unknown cache retention is not a free write.
 

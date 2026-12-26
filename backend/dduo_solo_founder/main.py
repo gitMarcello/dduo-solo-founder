@@ -925,6 +925,22 @@ async def health():
     }
 
 
+@app.get("/projects/{project_id}/local-activation")
+async def local_activation(project_id: str, request: Request, db: AsyncSession = Depends(get_session)):
+    """Prove stack ownership independently of a possibly missing bootstrap row."""
+    if not principal_from_request(request).trusted_local:
+        raise HTTPException(403, "local setup required")
+    if get_settings().backup_project_id != project_id:
+        raise HTTPException(409, "wrong project service")
+    other = await db.scalar(select(Project.id).where(Project.id != project_id).limit(1))
+    if other is not None:
+        raise HTTPException(409, "foreign project data")
+    project = await db.get(Project, project_id)
+    if project is not None and not project_authority_writable(project):
+        raise HTTPException(409, "read-only project")
+    return {"id": project_id, "registered": project is not None}
+
+
 @app.post("/projects")
 async def create_project(payload: ProjectCreate, db: AsyncSession = Depends(get_session)):
     project = await db.get(Project, payload.id)

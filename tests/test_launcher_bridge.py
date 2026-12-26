@@ -288,7 +288,7 @@ def test_explicit_build_rebuilds_even_a_healthy_stack(monkeypatch, tmp_path, com
     monkeypatch.setattr(
         launcher,
         "compose",
-        lambda project, *args: calls.append((project, args)) or SimpleNamespace(returncode=compose_status),
+        lambda project, *args, **kwargs: calls.append((project, args)) or SimpleNamespace(returncode=compose_status),
     )
     if compose_status:
         with pytest.raises(launcher.typer.Exit) as raised:
@@ -382,7 +382,7 @@ def test_initial_stack_builds_once_then_waits_for_health(monkeypatch, tmp_path):
     monkeypatch.setattr(
         launcher,
         "compose",
-        lambda project, *args: calls.append((project, args)) or SimpleNamespace(returncode=0),
+        lambda project, *args, **kwargs: calls.append((project, args)) or SimpleNamespace(returncode=0),
     )
     monkeypatch.setattr(launcher.time, "sleep", lambda _: None)
     launcher.start_stack(tmp_path, config, build=True)

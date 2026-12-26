@@ -6,6 +6,11 @@ L'osservabilità separa embedding a pagamento, uso interattivo e sleep.
 Le stime API equivalenti dell'uso in abbonamento non sono fatture o contatori
 di quota e non vanno sommate agli embedding come addebiti reali.
 
+Lo snapshot del **26 dicembre 2026** aggiunge GPT-6.3 Astra, Claude Fable 5.2,
+Mythos 5, 5.1 e 5.2, Opus 5.6 e Sonnet 5.6. I modelli con accesso riservato
+sono valorizzati solo se il client ne riporta l’identificativo esatto.
+Le voci precedenti mantengono le tariffe originarie.
+
 GPT-6.2 Astra, GPT-6.2 Sol e GPT-6.1 Terra sono stati verificati sulle rispettive
 pagine ufficiali OpenAI e sul listino il **17 novembre 2026** e usano un nuovo
 snapshot con questa data. Le voci esistenti conservano gli snapshot precedenti:
@@ -17,6 +22,12 @@ sono espresse in USD per milione di token:
 
 | Modello | Input non in cache | Lettura cache | Scrittura cache | Output |
 | --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 8 | 0,40 | 10 | 40 |
+| Claude Fable 5.2 / Mythos 5.2 | 8 | 0,20 | 10 (5 minuti), 16 (1 ora) | 40 |
+| Claude Opus 5.6 | 4 | 0,20 | 5 (5 minuti), 8 (1 ora) | 20 |
+| Claude Sonnet 5.6 | 2 | 0,10 | 2,50 (5 minuti), 4 (1 ora) | 10 |
+| Claude Mythos 5.1 | 10 | 0,25 | 12,50 (5 minuti), 20 (1 ora) | 50 |
+| Claude Mythos 5 | 10 | 1 | 12,50 (5 minuti), 20 (1 ora) | 50 |
 | GPT-6.2 Astra | 8 | 0,40 | 10 | 40 |
 | GPT-6.2 Sol | 2 | 0,10 | 2,50 | 10 |
 | GPT-6.1 Terra | 1 | 0,05 | 1,25 | 5 |
@@ -30,6 +41,8 @@ sono espresse in USD per milione di token:
 | Claude Haiku 5.5, fino a 100K token nel prompt | 0,10 | 0,01 | 0,125 (5 minuti), 0,20 (1 ora) | 0,50 |
 
 Le fonti di riferimento dello snapshot sono
+[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
+[Claude](https://platform.claude.com/docs/en/models/overview),
 [documentazione GPT-6.2 Astra OpenAI](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
 [documentazione GPT-6.2 Sol OpenAI](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [documentazione GPT-6.1 Terra OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra),
@@ -45,7 +58,7 @@ reale.
 Per richieste Astra, Sol, Terra e Luna oltre **272.000 token di input**, la regola
 conservata raddoppia le tariffe dei componenti input e moltiplica quelle output
 per 1,5. Non applicare invariata la tabella del contesto breve a queste richieste.
-Le nuove voci di novembre e GPT-6.1 Sol leggono la cache al 5% del prezzo input
+GPT-6.3 Astra, le voci di novembre e GPT-6.1 Sol leggono la cache al 5% del prezzo input
 base; GPT-6 Sol e GPT-6 Astra conservano la tariffa distinta del 10%.
 Le scritture cache OpenAI in tabella usano la tariffa
 standard a 30 minuti. Il confronto usa prezzi Standard, senza maggiorazioni
@@ -58,11 +71,12 @@ cache, escludendo l'output. Ogni richiesta viene valutata separatamente, anche
 quando un turno contiene più richieste. Claude Opus e Sonnet 5.5 mantengono le
 tariffe standard nell'intera finestra di contesto da 1M token.
 
-Le voci di novembre verificano un massimo di **922.000 token input** e
+GPT-6.3 Astra e le voci di novembre verificano un massimo di **922.000 token input** e
 **128.000 token output**, entro una finestra di contesto da 1.050.000 token.
 Quantità oltre i due limiti restano senza prezzo, compreso l'input in cache.
 Anche GPT-6.1 Sol, GPT-6 Sol, GPT-6 Luna e i modelli Claude 5.5 hanno un massimo di
 128.000 token output per richiesta: quantità maggiori restano senza prezzo.
+I nuovi modelli Claude supportano 1M token di contesto e 128K di output a tariffa standard.
 Fable 5.1 legge la cache a 0,025 volte il prezzo input base; la vecchia voce
 Fable 5 resta distinta. Le scritture cache richiedono una durata attribuibile
 quando la tariffa ne dipende. Durata ignota o contatori incoerenti restano

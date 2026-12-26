@@ -31,7 +31,17 @@ def test_headless_preparation_is_browserless_and_resumable(monkeypatch, tmp_path
     monkeypatch.setattr(launcher, "_require_remote_sleep_auth", authentications.append)
     monkeypatch.setattr(launcher, "start_stack", lambda *args, **kwargs: starts.append(args))
 
-    monkeypatch.setattr(launcher, "_api_request", lambda *args, **kwargs: posts.append((args, kwargs)) or {})
+    def api_request(context, method, path, **kwargs):
+        if method == "POST":
+            posts.append((path, kwargs))
+            return {"id": context["id"]}
+        if path.endswith("/local-activation"):
+            return {"id": context["id"], "registered": False}
+        assert path.endswith("/memory-status")
+        return {"state": "updated"}
+
+    monkeypatch.setattr(launcher, "_api_healthy", lambda *_: False)
+    monkeypatch.setattr(launcher, "_api_request", api_request)
     ready = runner.invoke(launcher.app, command)
     assert ready.exit_code == 0, ready.output
     assert authentications == [original["id"]]
