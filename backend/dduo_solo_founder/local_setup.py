@@ -9,6 +9,35 @@ from pathlib import Path
 from . import project_config, project_secrets
 
 
+MEMORY_STATES = {"updated", "updating", "waiting", "limited", "connection_required"}
+NETWORK_EXHAUSTED = "Docker has no free subnets. Assign a free private subnet to this project only, then retry activation."
+ACTIVATION_RETRY = "Could not activate this project. Check Docker Desktop and try again."
+ACTIVATION_BLOCKED = "Check the local service identity and write access before retrying activation."
+
+
+def verified_activation(value: object, project_id: str) -> bool:
+    return (
+        isinstance(value, dict)
+        and value.get("id") == project_id
+        and isinstance(value.get("registered"), bool)
+    )
+
+
+def activation_error(result) -> str:
+    """Only allow known diagnostics across the subprocess boundary."""
+    output = f"{getattr(result, 'stdout', '')} {getattr(result, 'stderr', '')}"
+    network_errors = (
+        "address pools have been fully subnetted",
+        "could not find an available, non-overlapping ipv4 address pool",
+    )
+    normalized = output.lower()
+    if NETWORK_EXHAUSTED in output or any(marker in normalized for marker in network_errors):
+        return NETWORK_EXHAUSTED
+    if ACTIVATION_BLOCKED in output:
+        return ACTIVATION_BLOCKED
+    return ACTIVATION_RETRY
+
+
 RETIRED_NODE_FILE = Path(".dduo-solo-founder/retired-node.json")
 
 

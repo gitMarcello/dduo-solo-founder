@@ -121,7 +121,7 @@ def emit(context: str, event_name: str, *, warn: bool = False, **extra) -> None:
         "hookSpecificOutput": {"hookEventName": event_name, "additionalContext": context},
     }
     if warn:
-        output["systemMessage"] = context
+        output["systemMessage"] = "dDuo non riesce a identificare la chat. Apri una nuova chat per usare la memoria."
     try:
         print(json.dumps(output, ensure_ascii=False), flush=True)
     except Exception as error:
@@ -2527,6 +2527,45 @@ def merge_component_values(*groups: dict[str, str]) -> dict[str, str]:
     return merged
 
 
+def _fallback_warning(path: Path | None, reason: str | None) -> dict:
+    """Share one user notice across both hooks until the next successful delivery."""
+    messages = {
+        "memory_unavailable": "Memoria dDuo non disponibile. Verifica la connessione del progetto in Setup.",
+        "project_missing": "La memoria del progetto è da attivare. Apri Setup e scegli «Completa attivazione».",
+        "client_upgrade_required": "Aggiorna dDuo e riapri il client per ripristinare la memoria.",
+        "remote_offline": "Memoria remota dDuo non raggiungibile. Verifica l’accesso con il gestore.",
+        "prompt_rejected": "Turno già chiuso. Questo messaggio non è stato accodato.",
+        "queue_failed": "Memoria dDuo non disponibile. Il salvataggio locale del turno non è confermato.",
+    }
+    if path is not None:
+        try:
+            if reason is None and not read_state(path).get("memory_warning"):
+                return {}
+            with portable_file_lock(path, timeout=1):
+                state = read_state(path)
+                if state.get("memory_warning") == reason:
+                    return {}
+                if reason:
+                    state["memory_warning"] = reason
+                else:
+                    state.pop("memory_warning", None)
+                write_state(path, state)
+        except (OSError, RuntimeError, TimeoutError):
+            pass
+    return {"systemMessage": messages.get(reason, messages["memory_unavailable"])} if reason else {}
+
+
+def _outage_reason(error: Exception, binding: ProjectBinding | None, reason: str) -> str:
+    if binding and not binding.remote and isinstance(error, httpx.HTTPStatusError):
+        response = error.response
+        try:
+            if response.status_code == 404 and response.json() == {"detail": "project not found"}:
+                return "project_missing"
+        except ValueError:
+            pass
+    return reason
+
+
 def session_start() -> None:
     payload = read_input()
     root = project_root(payload)
@@ -2715,6 +2754,7 @@ def session_start() -> None:
             work_changed = False
             reused = None
         emit(session_context, "SessionStart")
+        _fallback_warning(path, None)
         try:
             # ``emit`` returning is the strongest evidence available locally:
             # it proves the hook wrote the native envelope, not that an IDE
@@ -2837,11 +2877,8 @@ def session_start() -> None:
             merge_state_update(path, state_before, state)
         except Exception:
             pass
-        emit(
-            fallback_context,
-            "SessionStart",
-            warn=True,
-        )
+        reason = _outage_reason(error, binding, fallback_reason)
+        emit(fallback_context, "SessionStart", **_fallback_warning(fallback_observation_path, reason))
         if fallback_observation is not None and fallback_observation_path is not None:
             try:
                 state = read_state(fallback_observation_path)
@@ -3078,6 +3115,7 @@ def user_prompt_submit() -> None:
         except Exception:
             pass
         emit(turn_context, "UserPromptSubmit")
+        _fallback_warning(path, None)
         try:
             # This records only lifecycle metadata. It deliberately does not
             # duplicate the prompt or the emitted context in diagnostics.
@@ -3274,11 +3312,12 @@ def user_prompt_submit() -> None:
             ).content
             # Do not attribute the abandoned, un-emitted fallback to this turn.
             fallback_observation = None
-        emit(
-            fallback_context,
-            "UserPromptSubmit",
-            warn=True,
-        )
+        reason = _outage_reason(error, binding, fallback_delivery_reason)
+        if prompt_rejected:
+            reason = "prompt_rejected"
+        elif not spool_persisted and reason == "memory_unavailable":
+            reason = "queue_failed"
+        emit(fallback_context, "UserPromptSubmit", **_fallback_warning(fallback_observation_path, reason))
         if fallback_observation is not None and fallback_observation_path is not None:
             try:
                 state = read_state(fallback_observation_path)

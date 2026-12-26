@@ -1434,6 +1434,13 @@ async def test_client_event_batch_is_strict_idempotent_and_prices_at_occurrence_
 @pytest.mark.parametrize(
     ("provider", "model", "expected", "pricing_version"),
     [
+        ("codex", "gpt-6.3-astra", "0.010480000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-fable-5-2", "0.012040000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-mythos-5-2", "0.012040000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-mythos-5-1", "0.015050000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-mythos-5", "0.015200000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-opus-5-6", "0.006040000000", "api-list-prices-2026-12-26"),
+        ("claude", "claude-sonnet-5-6", "0.003020000000", "api-list-prices-2026-12-26"),
         ("codex", "gpt-6.2-sol", "0.002620000000", "api-list-prices-2026-11-17"),
         ("codex", "gpt-6.2-astra", "0.010480000000", "api-list-prices-2026-11-17"),
         ("codex", "gpt-6.1-terra", "0.001310000000", "api-list-prices-2026-11-17"),
@@ -1467,7 +1474,7 @@ async def test_catalog_model_prices_reach_dashboard_without_repricing_history(
             "measurement_source": "provider_reported", "input_tokens": 1_000,
             "cached_input_tokens": 200, "cache_write_input_tokens": 0,
             "output_tokens": 100,
-            "occurred_at": f"{pricing_version.removeprefix('api-list-prices-')}T12:00:00+00:00",
+            "occurred_at": f"{pricing_version.removeprefix('api-list-prices-')}T00:00:00+00:00",
         }]},
     )
     assert response.status_code == 202 and response.json() == {"accepted": 1}

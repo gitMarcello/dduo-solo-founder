@@ -56,7 +56,10 @@ from dduo_solo_founder.client_installation import (
     ClientInstallationError,
     resolve_client_installation,
 )
-from dduo_solo_founder.client_http import ProjectHttpClient
+from dduo_solo_founder.client_http import ClientUpgradeRequired, ProjectHttpClient, compatibility_directive
+from dduo_solo_founder.local_setup import (
+    MEMORY_STATES, RETIRED_NODE_FILE, activation_error, verified_activation,
+)
 from dduo_solo_founder.native_process import client_command
 from dduo_solo_founder.claude_statusline import (
     claude_statusline_installed,
@@ -1166,35 +1169,78 @@ class SetupService:
             return {"ready": False}
         try:
             root, project = selected
-            if str(project.get("binding") or "local").lower() != "local":
-                return {"ready": False}
-            response = httpx.get(f"http://127.0.0.1:{int(project['api_port'])}/health", timeout=1)
-            name = str(project.get("name") or root.name)
-            if response.status_code == 200:
-                # The descriptor name is only a bootstrap label. Older servers
-                # may not expose identity yet; their health remains independent.
-                try:
-                    binding = binding_from_project(root, project)
-                    identity_response = httpx.get(
-                        f"{binding.api_url}/projects/{binding.project_id}/identity",
-                        headers=ProjectHttpClient(binding, component="setup").headers(),
-                        timeout=1, trust_env=False, follow_redirects=False,
-                    )
-                    identity = identity_response.json() if identity_response.status_code == 200 else {}
-                    if (isinstance(identity, dict) and identity.get("id") == project["id"]
-                            and isinstance(identity.get("name"), str) and identity["name"].strip()):
-                        name = identity["name"]
-                except (KeyError, OSError, RuntimeError, TypeError, ValueError, httpx.HTTPError):
-                    pass
+            blocked = {"ready": False, "blocked": True}
+            retired = root / RETIRED_NODE_FILE
+            if (project.get("binding", "local") != "local" or project.get("deployment", "local") != "local"
+                    or retired.exists() or retired.is_symlink()):
+                return {**blocked, "reason": "protected"}
+            binding = binding_from_project(root, project)
+            headers = ProjectHttpClient(binding, component="setup").headers()
+
+            def get(path):
+                result = httpx.get(
+                    binding.api_url + path, headers=headers, timeout=2,
+                    trust_env=False, follow_redirects=False,
+                )
+                directive = compatibility_directive(result)
+                if directive and directive.status == "blocked":
+                    raise ClientUpgradeRequired(result, directive)
+                return result
+
+            try:
+                response = get("/health")
+            except httpx.ConnectError:
+                return {"ready": False, "reason": "stopped"}
+            if (response.status_code != 200 or response.json().get("service") != "dduo-solo-founder"
+                    or response.json().get("status") != "ok"):
+                return {**blocked, "reason": "service_mismatch"}
+            path = f"/projects/{binding.project_id}"
+            identity = get(path + "/identity")
+
+            def verify_stack(registered: bool) -> bool:
+                probe = get(path + "/local-activation")
+                if probe.status_code == 404 and probe.json() == {"detail": "Not Found"}:
+                    # An older local API needs Compose ownership verification
+                    # and an upgrade by init before it can accept registration.
+                    return True
+                if probe.status_code != 200:
+                    return False
+                proof = probe.json()
+                return verified_activation(proof, binding.project_id) and proof["registered"] is registered
+
+            if identity.status_code == 404 and identity.json() == {"detail": "project not found"}:
+                memory = get(path + "/memory-status")
+                if memory.status_code == 404 and memory.json() == {"detail": "project not found"}:
+                    if not verify_stack(False):
+                        return {**blocked, "reason": "activation_blocked"}
+                    return {"ready": False, "service_ready": True, "reason": "project_missing"}
+                if memory.status_code == 200:
+                    return {**blocked, "reason": "identity_mismatch"}
+                identity = memory
+            if identity.status_code != 200:
+                reason = {
+                    401: "authentication", 403: "authorization", 404: "incompatible",
+                    409: "read_only", 426: "incompatible",
+                }.get(identity.status_code, "api_unavailable")
+                return {**blocked, "reason": reason}
+            data = identity.json()
+            if not isinstance(data, dict) or data.get("id") != binding.project_id:
+                return {**blocked, "reason": "identity_mismatch"}
+            if not verify_stack(True):
+                return {**blocked, "reason": "activation_blocked"}
+            name = data.get("name") or project.get("name") or root.name
             return {
-                "ready": response.status_code == 200,
+                "ready": True,
+                "service_ready": True,
                 "name": name,
                 "dashboard_url": (
                     f"http://127.0.0.1:{int(project['web_port'])}/?project={project['id']}&tab=tasks"
                 ),
             }
-        except (KeyError, OSError, ValueError, tomllib.TOMLDecodeError, httpx.HTTPError):
-            return {"ready": False}
+        except ClientUpgradeRequired:
+            return {**blocked, "reason": "incompatible"}
+        except (KeyError, OSError, RuntimeError, TypeError, AttributeError, ValueError, httpx.HTTPError):
+            return {**blocked, "reason": "api_unavailable"}
 
     @staticmethod
     def _memory_status(root: Path | None) -> dict[str, Any]:
@@ -1204,7 +1250,9 @@ class SetupService:
         if selected is None:
             return {**unknown, "reason": "project_unavailable"}
         root, project = selected
-        if str(project.get("binding") or "local").strip().lower() != "local":
+        if (str(project.get("binding") or "local").strip().lower() != "local"
+                or project.get("deployment", "local") != "local"
+                or (root / RETIRED_NODE_FILE).exists() or (root / RETIRED_NODE_FILE).is_symlink()):
             return {**unknown, "reason": "remote_runtime"}
         try:
             binding = binding_from_project(root, project)
@@ -1215,11 +1263,17 @@ class SetupService:
                 trust_env=False,
                 follow_redirects=False,
             )
+            directive = compatibility_directive(response)
+            if directive and directive.status == "blocked":
+                return {**unknown, "reason": "incompatible"}
+            if response.status_code == 404 and response.json() == {"detail": "project not found"}:
+                return {**unknown, "reason": "project_missing"}
+            errors = {401: "authentication", 403: "authorization", 404: "incompatible", 426: "incompatible"}
+            if response.status_code in errors:
+                return {**unknown, "reason": errors[response.status_code]}
             response.raise_for_status()
             status = response.json()
-            if not isinstance(status, dict) or status.get("state") not in {
-                "updated", "updating", "waiting", "limited", "connection_required",
-            }:
+            if not isinstance(status, dict) or status.get("state") not in MEMORY_STATES:
                 return {**unknown, "reason": "invalid_response"}
             return status
         except (KeyError, OSError, RuntimeError, TypeError, ValueError, httpx.HTTPError):
@@ -1357,6 +1411,11 @@ class SetupService:
         docker = self._docker_status()
         embeddings_ready = self._embeddings_ready(project_id)
         project = self._project_status(root)
+        if (root and (root / ".dduo-solo-founder" / "project.toml").exists()
+                and project == {"ready": False}):
+            project.update(blocked=True, reason="invalid_binding")
+        if project["ready"] and memory_status.get("state") == "unknown":
+            project.update(ready=False, blocked=True, reason=memory_status.get("reason", "api_unavailable"))
         backup = self._backup_status(root)
         infrastructure_ready = (
             docker["ready"] and embeddings_ready and project["ready"]
@@ -1854,6 +1913,13 @@ def _setup_html() -> str:
                   projectWaiting: 'Activate this folder when the required local services are ready.',
                   projectActivateTitle: 'Ready to activate this project',
                   projectActivateDetail: 'Start local memory and open Work.',
+                  projectComplete: 'Complete activation',
+                  projectAccess: 'Verify access to this project before continuing.',
+                  projectUpdate: 'Update the local service and client to compatible versions.',
+                  projectOffline: 'The service is unreachable. Check Docker Desktop and retry.',
+                  projectMissingDetail: 'Register this folder with its existing project identity.',
+                  projectBlocked: 'Check the local service identity and write access before retrying activation.',
+                  networkExhausted: 'Docker has no free subnets. Assign a free private subnet to this project only, then retry activation.',
                   projectActivate: 'Activate project',
                   backupTitle: 'Automatic backup',
                   backupWaiting: 'Activate project memory before enabling backup.',
@@ -1944,6 +2010,13 @@ def _setup_html() -> str:
                   projectWaiting: 'Attiva questa cartella quando i servizi locali richiesti sono pronti.',
                   projectActivateTitle: 'Il progetto è pronto per l’attivazione',
                   projectActivateDetail: 'Avvia la memoria locale e apri Lavoro.',
+                  projectComplete: 'Completa attivazione',
+                  projectAccess: 'Verifica i permessi di accesso a questo progetto.',
+                  projectUpdate: 'Aggiorna servizio locale e client a versioni compatibili.',
+                  projectOffline: 'Servizio non raggiungibile. Controlla Docker Desktop e riprova.',
+                  projectMissingDetail: 'Registra questa cartella con l’identità del progetto già configurato.',
+                  projectBlocked: 'Verifica l’identità del servizio locale e i permessi di scrittura prima di riprovare.',
+                  networkExhausted: 'Docker ha esaurito le sottoreti. Assegna una sottorete privata libera solo a questo progetto, poi riprova l’attivazione.',
                   projectActivate: 'Attiva progetto',
                   backupTitle: 'Backup automatico',
                   backupWaiting: 'Attiva la memoria del progetto prima del backup.',
@@ -2049,6 +2122,8 @@ def _setup_html() -> str:
                   'Configure embeddings on the memory host, not this remote checkout.': 'errorProjectConfiguration',
                   'Activate this project before enabling backups.': 'errorActivateBeforeBackup',
                   'Project configuration is unavailable.': 'errorProjectConfiguration',
+                  'Docker has no free subnets. Assign a free private subnet to this project only, then retry activation.': 'networkExhausted',
+                  'Check the local service identity and write access before retrying activation.': 'projectBlocked',
                   'Backup setup could not complete. Check Docker Desktop and try again.': 'errorBackupDocker',
                   'A project root is required to configure Claude telemetry': 'errorClaudeProject',
                 };
@@ -2217,24 +2292,32 @@ def _setup_html() -> str:
                   activate.classList.add('hidden');
                   return;
                 }
+                const missing = project.reason === 'project_missing';
+                const blockedHint = {
+                  authentication: 'projectAccess',
+                  authorization: 'projectAccess',
+                  incompatible: 'projectUpdate',
+                  api_unavailable: 'projectOffline',
+                }[project.reason] || 'projectBlocked';
+                canActivate = canActivate && !project.blocked;
                 renderRow(
                   'project',
                   t('projectTitle'),
-                  t('projectWaiting'),
+                  t(project.blocked ? blockedHint : missing ? 'projectComplete' : 'projectWaiting'),
                   false,
                   t('waiting'),
                 );
                 activate.classList.toggle('hidden', !canActivate);
-                const signature = JSON.stringify([language, Boolean(canActivate)]);
+                const signature = JSON.stringify([language, Boolean(canActivate), missing]);
                 if (!canActivate || activate.dataset.signature === signature) {
                   activate.dataset.signature = signature;
                   return;
                 }
                 const row = element('div', '', 'row');
                 const copy = element('div');
-                copy.append(element('strong', t('projectActivateTitle')));
-                copy.append(element('small', t('projectActivateDetail')));
-                const button = element('button', t('projectActivate'));
+                copy.append(element('strong', t(missing ? 'projectComplete' : 'projectActivateTitle')));
+                copy.append(element('small', t(missing ? 'projectMissingDetail' : 'projectActivateDetail')));
+                const button = element('button', t(missing ? 'projectComplete' : 'projectActivate'));
                 button.type = 'button';
                 button.onclick = activateProject;
                 row.append(copy, button);
@@ -2445,6 +2528,7 @@ def _setup_html() -> str:
                 if (button) setLanguage(button.dataset.language);
               });
               applyLanguage();
+              if (window.location.hash === '#network-exhausted') showNotice(t('networkExhausted'));
               void refresh();
               window.setInterval(() => void refresh(), 2500);
             </script>
@@ -2846,9 +2930,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     check=False,
                 )
                 if result.returncode:
-                    raise ValueError(
-                        "Could not activate this project. Check Docker Desktop and try again."
-                    )
+                    raise ValueError(activation_error(result))
                 project = tomllib.loads((root / ".dduo-solo-founder" / "project.toml").read_text())
                 self._send(
                     200,

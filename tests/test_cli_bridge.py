@@ -154,21 +154,25 @@ def test_setup_cannot_inspect_or_mutate_a_copied_local_project(monkeypatch, tmp_
 
 
 @pytest.mark.parametrize("identity", [None, {}, {"id": "other", "name": "Wrong"}, {"id": "p1", "name": "Orchard"}])
-def test_setup_prefers_exact_server_name_and_supports_older_servers(monkeypatch, tmp_path, identity):
+def test_setup_requires_exact_project_identity(monkeypatch, tmp_path, identity):
     project = {"id": "p1", "name": "Bootstrap", "api_port": 18001, "web_port": 20001}
     monkeypatch.setattr(cli_bridge.SetupService, "_project_config", staticmethod(lambda _: (tmp_path, project)))
     monkeypatch.setattr(cli_bridge, "binding_from_project", lambda *_: SimpleNamespace(api_url="http://127.0.0.1:18001", project_id="p1"))
     monkeypatch.setattr(cli_bridge.ProjectHttpClient, "headers", lambda _: {})
     def get(url, **kwargs):
         if url.endswith("/health"):
-            return SimpleNamespace(status_code=200)
+            return SimpleNamespace(status_code=200, json=lambda: {"service": "dduo-solo-founder", "status": "ok"})
+        if url.endswith("/local-activation"):
+            return SimpleNamespace(status_code=200, json=lambda: {"id": "p1", "registered": True})
         if identity is None:
             raise httpx.ConnectError("offline")
         return SimpleNamespace(status_code=200 if identity else 404, json=lambda: identity)
     monkeypatch.setattr(cli_bridge.httpx, "get", get)
     result = cli_bridge.SetupService._project_status(tmp_path)
-    assert result["ready"] is True
-    assert result["name"] == ("Orchard" if identity and identity.get("id") == "p1" else "Bootstrap")
+    if identity and identity["id"] == "p1":
+        assert result["ready"] and result["name"] == "Orchard"
+    else:
+        assert not result["ready"] and result["blocked"]
 
 
 def bridge_response_for_error(error: Exception) -> tuple[int, dict]:
@@ -1089,9 +1093,10 @@ def test_setup_reports_project_readiness_and_resumes_only_connected_provider(mon
     monkeypatch.setattr(
         cli_bridge.httpx,
         "get",
-        lambda *args, **kwargs: SimpleNamespace(
+        lambda url, **kwargs: SimpleNamespace(
             status_code=200, raise_for_status=lambda **_kwargs: None,
-            json=lambda: {"state": "updated", "executor_provider": "claude"},
+            json=lambda: {"service": "dduo-solo-founder", "status": "ok", "id": "p1", "registered": True,
+                          "state": "updated", "executor_provider": "claude"},
         ),
     )
     setup = cli_bridge.SetupService()

@@ -68,6 +68,13 @@ from dduo_solo_founder.client_installation import (
     resolve_client_installation,
 )
 from dduo_solo_founder.client_http import ProjectHttpClient
+from dduo_solo_founder.local_setup import (
+    ACTIVATION_BLOCKED,
+    MEMORY_STATES,
+    NETWORK_EXHAUSTED,
+    activation_error,
+    verified_activation,
+)
 from dduo_solo_founder.client_repair import repair_codex_client
 from dduo_solo_founder.dashboard_access import validate_browser_link, with_dashboard_access_token
 from dduo_solo_founder.invitations import (
@@ -934,7 +941,7 @@ def setup_url(project_root: Path | None = None) -> str:
     return f"{agent_url()}/setup?{query}"
 
 
-def open_setup(project_root: Path | None = None) -> str:
+def open_setup(project_root: Path | None = None, *, network_error: bool = False) -> str:
     """Open the sole user-facing setup surface and return its local URL."""
     from dduo_solo_founder.local_setup import prepare_local_project
 
@@ -943,6 +950,8 @@ def open_setup(project_root: Path | None = None) -> str:
         prepare_local_project(root)
     allow_setup(root)
     url = setup_url(project_root)
+    if network_error:
+        url += "#network-exhausted"
     if not webbrowser.open(url):
         raise RuntimeError("the host browser could not open dDuo Setup")
     return url
@@ -972,6 +981,8 @@ def start_local_setup(
     root = find_workspace_root(project_root)
     had_config = (root / CONFIG_PATH).exists()
     status = get_setup_status(root)
+    if (status.get("project") or {}).get("blocked"):
+        return {"opened": False, "status": status}
     if not (status.get("project") or {}).get("ready"):
         if not (status.get("embeddings") or {}).get("ready"):
             choices = embedded_key_choices(root)
@@ -1018,8 +1029,12 @@ def start_local_setup(
                 if result is not None and result.returncode == 0:
                     return {"opened": False, "status": get_setup_status(root)}
                 # Do not expose subprocess output, which may contain host data.
-                open_setup(root)
-                return {"opened": True, "activation_failed": True}
+                failure = {"opened": True, "activation_failed": True}
+                diagnostic = activation_error(result)
+                if diagnostic in {NETWORK_EXHAUSTED, ACTIVATION_BLOCKED}:
+                    failure["activation_error"] = diagnostic
+                open_setup(root, network_error=diagnostic == NETWORK_EXHAUSTED)
+                return failure
     open_setup(root)
     return {"opened": True}
 
@@ -1396,6 +1411,31 @@ def doctor(project_root: Path = typer.Option(Path.cwd(), "--project-root")) -> N
         raise typer.Exit(1)
 
 
+def _verify_local_stack(context: dict) -> None:
+    project_id = context["id"]
+    probe = _api_request(context, "GET", f"/projects/{project_id}/local-activation", timeout=5)
+    if not verified_activation(probe, project_id):
+        raise ValueError("unverified local service")
+
+
+def _resume_local_stack(context: dict) -> bool:
+    """Never recreate a live stack without confirming which project owns it."""
+    if not _api_healthy(context):
+        return False
+    try:
+        _verify_local_stack(context)
+    except httpx.HTTPStatusError as exc:
+        # Beta.6 predates the probe. Only rebuild a legacy API published by
+        # this exact Compose project, then require the new probe before POST.
+        if exc.response.status_code != 404 or exc.response.json() != {"detail": "Not Found"}:
+            raise
+        owner = compose(context, "port", "api", "8000", capture_output=True, timeout=10)
+        if owner.returncode or owner.stdout.strip() != f"127.0.0.1:{context['api_port']}":
+            raise ValueError("port belongs to a different stack")
+        return False
+    return True
+
+
 @app.command("init")
 def init_project(
     project_root: Path = typer.Option(Path.cwd(), "--project-root"),
@@ -1410,12 +1450,18 @@ def init_project(
         typer.confirm(
             "Create .dduo-solo-founder/project.toml and start the local Docker stack?", abort=True
         )
+    retired = project_root / RETIRED_NODE_FILE
+    if retired.exists() or retired.is_symlink() or (project_root / CONFIG_PATH).is_symlink():
+        raise typer.BadParameter("local setup cannot activate a retired node or linked descriptor")
     try:
         config = load_project(project_root)
-        if _runtime_binding(project_root, config).remote:
-            raise typer.BadParameter("this checkout already uses remote memory; no local fallback will be created")
     except FileNotFoundError:
         config = None
+    if config is not None:
+        if config.get("deployment", "local") != "local" and not headless:
+            raise typer.BadParameter("use dedicated VPS setup for this deployment")
+        if _runtime_binding(project_root, config).remote:
+            raise typer.BadParameter("this checkout already uses remote memory; no local fallback will be created")
     require_docker()
     if headless:
         _require_persistent_bridge_host()
@@ -1438,9 +1484,26 @@ def init_project(
         raise typer.Exit(5)
     if headless:
         _require_remote_sleep_auth(str(project_id))
-    start_stack(project_root, config, build=True)
+    context = _project_context(project_root, config)
     payload = {"id": project_id, "name": config["name"], "root_path": str(project_root.resolve())}
-    _api_request(_project_context(project_root, config), "POST", "/projects", timeout=20, json_body=payload)
+    local = config.get("deployment", "local") == "local"
+    try:
+        if not local or not _resume_local_stack(context):
+            start_stack(project_root, config, build=True)
+            if local:
+                _verify_local_stack(context)
+        registered = _api_request(context, "POST", "/projects", timeout=20, json_body=payload)
+        if not isinstance(registered, dict) or registered.get("id") != project_id:
+            raise ValueError("unexpected registration")
+        if local:
+            memory = _api_request(context, "GET", f"/projects/{project_id}/memory-status", timeout=5)
+            if not isinstance(memory, dict) or memory.get("state") not in MEMORY_STATES:
+                raise ValueError("invalid project memory response")
+    except typer.Exit:
+        raise
+    except (httpx.HTTPError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        typer.echo(ACTIVATION_BLOCKED, err=True)
+        raise typer.Exit(6) from exc
     typer.echo(
         f"dDuo Solo Founder local services are ready for {config['name']} ({project_id}). "
         f"UI: {project_dashboard_url(config)}"
@@ -1472,7 +1535,7 @@ def start_stack(project_root: Path, config: dict, *, build: bool = False) -> Non
     """Resume a project stack without rebuilding it on every new chat."""
     binding = _runtime_binding(project_root, config)
     retired = project_root / RETIRED_NODE_FILE
-    if retired.is_file() and not binding.remote:
+    if (retired.exists() or retired.is_symlink()) and not binding.remote:
         raise RuntimeError(
             "this local memory node was retired; bind the checkout to the new remote node "
             "instead of recreating Docker data"
@@ -1489,8 +1552,9 @@ def start_stack(project_root: Path, config: dict, *, build: bool = False) -> Non
     args = ["up", "-d"]
     if build:
         args.append("--build")
-    result = compose({**config, "root_path": str(project_root.resolve())}, *args)
+    result = compose({**config, "root_path": str(project_root.resolve())}, *args, capture_output=True)
     if result.returncode:
+        typer.echo(activation_error(result), err=True)
         raise typer.Exit(result.returncode)
     deadline = time.monotonic() + 180
     while time.monotonic() < deadline:

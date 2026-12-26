@@ -46,6 +46,7 @@ from dduo_solo_founder.observability import ESTIMATOR_VERSION, estimated_tokens_
 from dduo_solo_founder.operating_contract import HUMAN_WORK_RESPONSE_INSTRUCTION
 from dduo_solo_founder.launcher import get_setup_status as read_setup_status
 from dduo_solo_founder.launcher import start_local_setup
+from dduo_solo_founder.local_setup import MEMORY_STATES
 from dduo_solo_founder.project_config import (
     dashboard_item_url,
     find_workspace_root,
@@ -1048,14 +1049,30 @@ def _setup_check(status: dict, provider: str | None) -> dict:
             }
         )
 
-    if not bool((status.get("project") or {}).get("ready")):
-        remaining.append(
-            {
-                "id": "project",
-                "title": "Activate the project",
-                "detail": "Select Activate project in Setup.",
-            }
-        )
+    project = status.get("project") or {}
+    if project.get("blocked"):
+        reason = project.get("reason", "api_unavailable")
+        detail = {
+            "authentication": "Check the local service login before retrying.",
+            "authorization": "Verify this account has permission to access the project.",
+            "incompatible": "Verify the service and client versions are compatible.",
+            "api_unavailable": "Check the project API connection and retry the verification.",
+            "protected": "Check the current memory host and binding with the infrastructure manager.",
+        }.get(reason, "Verify the service identity and project write access before retrying.")
+        remaining.append({"id": reason, "title": "Check project access", "detail": detail})
+    elif project.get("reason") == "project_missing":
+        remaining.append({
+            "id": "complete_activation", "title": "Completa attivazione",
+            "detail": "Seleziona Completa attivazione in Setup per registrare il progetto esistente.",
+        })
+    elif not project.get("ready"):
+        remaining.append({"id": "project", "title": "Activate the project", "detail": "Select Activate project in Setup."})
+    elif (not isinstance(health, dict) or health.get("state") not in MEMORY_STATES) and available_sleep_provider:
+        remaining.append({
+            "id": "memory_unavailable",
+            "title": "Check project memory",
+            "detail": "Verify the project memory service and access, then check Setup again.",
+        })
 
     issue = sleep_connection_notice(health if isinstance(health, dict) else {"state": "unknown"})
     if (
@@ -1346,8 +1363,10 @@ def call(
         return {
             "opened": True,
             "activation_failed": bool(result.get("activation_failed")),
+            **({"activation_error": result["activation_error"]} if result.get("activation_error") else {}),
             "response_instruction": (
-                ("Automatic activation did not complete; do not claim success. " if result.get("activation_failed") else "")
+                (f"Explain this repair in the founder's language: {result['activation_error']} " if result.get("activation_error")
+                 else "Automatic activation did not complete; do not claim success. " if result.get("activation_failed") else "")
                 + "Tell the founder in one short sentence: the local Setup page is open; complete only the items "
                 "that ask for action, then reply 'fatto' and dDuo will verify it. Do not show commands, URLs, "
                 "or secrets in chat. Stop and wait for that reply."
@@ -1837,6 +1856,9 @@ def _read_connection_health(runtime: MCPToolRuntime) -> dict:
         response = _raw_response(
             runtime.api, "GET", f"/projects/{runtime.project_id}/memory-status", timeout=5
         )
+        if (getattr(runtime, "binding", None) and not runtime.binding.remote and response.status_code == 404
+                and response.json() == {"detail": "project not found"}):
+            return {"state": "unavailable", "available": False, "reason": "project_missing"}
         response.raise_for_status()
         value = response.json()
         if isinstance(value, dict) and isinstance(value.get("state"), str):

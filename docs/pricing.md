@@ -6,6 +6,10 @@ Observability separates paid embeddings, interactive usage and sleep.
 API-equivalent estimates for subscription usage are not invoices or quota
 counters and must not be added to embedding charges as an actual bill.
 
+The **2026-12-26** snapshot adds GPT-6.3 Astra, Claude Fable 5.2, Mythos 5,
+5.1 and 5.2, Opus 5.6 and Sonnet 5.6. Restricted-access models are priced
+only if the client reports the exact ID. Earlier entries retain their rates.
+
 GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra were checked against the exact
 official OpenAI model and pricing pages on **2026-11-17** and use a new snapshot
 with that date. Existing entries retain their earlier snapshots: GPT-6.1 Sol
@@ -16,6 +20,12 @@ The following standard API rates are in USD per million tokens:
 
 | Model | Uncached input | Cache read | Cache write | Output |
 | --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 8 | 0.40 | 10 | 40 |
+| Claude Fable 5.2 / Mythos 5.2 | 8 | 0.20 | 10 (5 minutes), 16 (1 hour) | 40 |
+| Claude Opus 5.6 | 4 | 0.20 | 5 (5 minutes), 8 (1 hour) | 20 |
+| Claude Sonnet 5.6 | 2 | 0.10 | 2.50 (5 minutes), 4 (1 hour) | 10 |
+| Claude Mythos 5.1 | 10 | 0.25 | 12.50 (5 minutes), 20 (1 hour) | 50 |
+| Claude Mythos 5 | 10 | 1 | 12.50 (5 minutes), 20 (1 hour) | 50 |
 | GPT-6.2 Astra | 8 | 0.40 | 10 | 40 |
 | GPT-6.2 Sol | 2 | 0.10 | 2.50 | 10 |
 | GPT-6.1 Terra | 1 | 0.05 | 1.25 | 5 |
@@ -29,6 +39,8 @@ The following standard API rates are in USD per million tokens:
 | Claude Haiku 5.5, up to 100K prompt tokens | 0.10 | 0.01 | 0.125 (5 minutes), 0.20 (1 hour) | 0.50 |
 
 The reference sources recorded for the snapshot are the
+[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
+[Claude](https://platform.claude.com/docs/en/models/overview),
 [OpenAI GPT-6.2 Astra documentation](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
 [OpenAI GPT-6.2 Sol documentation](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [OpenAI GPT-6.1 Terra documentation](https://developers.openai.com/api/docs/models/gpt-6.1-terra),
@@ -42,7 +54,7 @@ These are versioned rates used by this release, not a live pricing feed.
 
 For Astra, Sol, Terra and Luna requests exceeding **272,000 input tokens**, the stored
 long-context rule doubles input-component rates and multiplies output rates by
-1.5. Do not use the short-context table unchanged for those requests. The new
+1.5. Do not use the short-context table unchanged for those requests. GPT-6.3 Astra, the
 November entries and GPT-6.1 Sol read cache at 5% of base input; GPT-6 Sol and
 GPT-6 Astra retain their separate 10% rate.
 OpenAI cache-write figures above use the standard 30-minute write rate.
@@ -56,11 +68,12 @@ writes; output does not count toward the threshold. Each request is priced
 separately, even when a turn contains several requests. Claude Opus and Sonnet
 5.5 keep standard rates throughout their 1M context window.
 
-The November entries enforce a **922,000-token input maximum** and a
+GPT-6.3 Astra and the November entries enforce a **922,000-token input maximum** and a
 **128,000-token output maximum**, within a 1,050,000-token context window.
 Counts beyond either limit stay unpriced, including cached input. GPT-6.1
 Sol, GPT-6 Sol, GPT-6 Luna and the Claude 5.5 models also have a
 128,000-token maximum output per request; larger output counts remain unpriced.
+The new Claude entries allow 1M context and 128K output at standard rates.
 Fable 5.1 cache reads
 use 0.025 times the base input rate; the older Fable 5 entry remains separate.
 Cache writes require an attributable retention duration when the provider's

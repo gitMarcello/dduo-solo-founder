@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0-beta.7 — Beta 7
+
+- Resume interrupted local activation using the existing folder identity. Verify
+  stack ownership, write authority, registration and project memory before
+  reporting success. Report Docker subnet exhaustion with a project-only retry.
+- Offer **Complete activation** when the service is running but registration
+  is missing. Keep internal context out of the visible hook warning and show
+  one notification per continuous issue in a session.
+- Add standard API-equivalent prices verified on 2026-12-26 for GPT-6.3 Astra,
+  Claude Fable 5.2, Mythos 5, 5.1 and 5.2, Opus 5.6 and Sonnet 5.6.
+  Preserve existing snapshots and stored costs.
+
 ## 0.2.0-beta.6 — Beta 6
 
 - Add exact GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra API-equivalent pricing
