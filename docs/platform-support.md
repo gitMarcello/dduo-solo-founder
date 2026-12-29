@@ -15,27 +15,24 @@ restart after updating. The agent reads its private token and port at runtime;
 they are not stored in the LaunchAgent configuration. Docker Desktop must also
 be running for local project stacks to work.
 
-The official VS Code integrations use the same dDuo package and client
-configuration, but their graphical conversation lifecycle is a Beta acceptance
-path, not something a manifest alone proves. Do not call an IDE surface
-supported until it has passed the short real-chat procedure below on that
-extension version and operating system. This deliberately excludes WSL, Remote
-SSH and Dev Containers; a normal checkout bound to a VPS is included.
+## Which client are you using?
 
-| Surface | macOS / Windows | What proves it |
+| Client on macOS or Windows | Installer option | After installation or update |
 | --- | --- | --- |
-| Codex CLI | supported | native readiness and a saved turn |
-| Claude Code CLI | supported | native readiness and a saved turn |
-| Codex VS Code | acceptance required | graphical chat emits context and saves two turns |
-| Claude Code VS Code | acceptance required | graphical chat emits context and saves two turns |
+| Codex CLI or Claude Code CLI | `--surface cli` | Open a new CLI session in the project. |
+| Codex Desktop | `--surface desktop` | Quit and reopen the app, review hook permissions and start a new project chat. |
+| Codex or Claude Code extension for VS Code | `--surface vscode` | Reload the window and test a new graphical chat. Acceptance is still required. |
 
-**Codex IDE limitation (checked 8 September 2026):** the [official plugin
-documentation](https://learn.chatgpt.com/docs/plugins) still states that the IDE
-extension does not support plugins. A successful installer or an embedded
-runtime reporting approved hooks does not override that limitation. Do not
-distribute this Beta as VS Code-certified without the graphical acceptance
-evidence for the installed version. No separate VS Code MCP configuration or
-hidden lifecycle fallback is provided.
+The [Beta 7 test report](https://github.com/gitMarcello/dduo-solo-founder/pull/10)
+describes local checks on macOS with simulated clients. To verify a real
+client, check the context delivered to a new chat and confirm that the
+completed turn appears in the right project.
+
+For VS Code, repeat the two-turn check below for the installed extension version
+and operating system. A successful CLI check leaves the graphical chat untested.
+The procedure covers a native checkout, including one linked to a VPS. It excludes
+WSL, Remote SSH and Dev Containers. dDuo uses the client's configuration and
+provides no separate VS Code MCP configuration or fallback for missing hooks.
 
 ## Verify an official VS Code integration
 
@@ -75,10 +72,10 @@ Use `--only claude` for Claude Code. For a remote workstation add
 lifecycle hooks run through Node. Native Windows does not require a POSIX
 `/bin/sh` hook runner. WSL is a separate Linux environment.
 
-The OS CI matrix covers locked installation, update/rollback, MCP and hooks
-with synthetic authentication and sleep. It cannot prove real subscriptions
-or native consent. Setup verifies the actual client version, login, hook
-authorization, Docker or remote endpoint; report untested paths accurately.
+Check installation, update, rollback, MCP and hooks on native Windows.
+Record the Windows and client versions you tested. Setup checks the actual login,
+hook permissions and Docker or remote endpoint. Tests with simulated accounts
+leave subscription access and in-app consent unverified.
 
 ## First installation directly on a VPS
 

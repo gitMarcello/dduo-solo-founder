@@ -15,19 +15,25 @@ riavvia i progetti locali. Token e porta vengono letti dai file privati
 all'avvio e non compaiono nella configurazione del LaunchAgent. Anche Docker
 Desktop deve essere attivo per far funzionare gli stack locali.
 
-Le integrazioni ufficiali VS Code usano lo stesso package dDuo e la stessa
-configurazione client, ma il lifecycle della conversazione grafica è un percorso
-di accettazione Beta: il solo manifest non lo prova. Non dichiarare supportata
-una superficie IDE finché non supera la breve procedura seguente su quella
-versione dell’estensione e sistema operativo. WSL, Remote SSH e Dev Containers
-restano esclusi; un normale checkout collegato a una VPS è invece incluso.
+## Quale client usi?
 
-| Superficie | macOS / Windows | Cosa la prova |
+| Client su macOS o Windows | Opzione di installazione | Dopo l’installazione o l’aggiornamento |
 | --- | --- | --- |
-| Codex CLI | supportata | readiness nativa e un turno salvato |
-| Claude Code CLI | supportata | readiness nativa e un turno salvato |
-| Codex VS Code | accettazione richiesta | chat grafica inietta contesto e salva due turni |
-| Claude Code VS Code | accettazione richiesta | chat grafica inietta contesto e salva due turni |
+| CLI di Codex o Claude Code | `--surface cli` | Avvia una nuova sessione da terminale nel progetto. |
+| Codex Desktop | `--surface desktop` | Chiudi e riapri l’app, verifica i permessi degli hook e apri una nuova chat nel progetto. |
+| Estensione Codex o Claude Code per VS Code | `--surface vscode` | Ricarica la finestra e prova una nuova chat grafica. Il collaudo resta necessario. |
+
+Il [resoconto della Beta 7](https://github.com/gitMarcello/dduo-solo-founder/pull/10)
+descrive le prove locali su macOS con client simulati. Per verificare un client
+reale, controlla il contesto fornito alla nuova chat e accertati che lo scambio
+concluso compaia nel progetto corretto.
+
+Per VS Code ripeti la prova di due scambi descritta qui sotto per ogni versione
+dell’estensione e sistema operativo in uso. Il controllo da terminale lascia
+la chat grafica da verificare. La procedura copre una copia locale del progetto,
+anche se collegata a una VPS. Sono esclusi WSL, Remote SSH e Dev Containers.
+dDuo usa la configurazione del client. Non offre una configurazione MCP separata
+per VS Code o meccanismi alternativi in assenza degli hook.
 
 ## Verificare un’integrazione ufficiale VS Code
 
@@ -52,15 +58,6 @@ UserPromptSubmit e Stop della stessa sessione nativa. Eseguire anche un’operaz
 MCP e un consolidamento sull’host della memoria. Il template e le regole di esito
 sono in [validazione lifecycle VS Code](vscode-lifecycle-validation.it.md).
 
-<a id="windows"></a>
-**Limite Codex IDE (verificato l'8 settembre 2026):** la [documentazione ufficiale
-dei plugin](https://learn.chatgpt.com/docs/plugins) dichiara ancora che
-l'estensione IDE non supporta i plugin. Un installer riuscito o un runtime
-incorporato che segnala hook autorizzati non superano questo limite. La Beta
-non va distribuita come certificata su VS Code senza le prove della chat
-grafica per la versione installata. Non vengono aggiunti una configurazione
-MCP separata di VS Code o meccanismi lifecycle nascosti.
-
 ## Windows
 
 Da PowerShell si può invocare direttamente lo stesso installer:
@@ -75,10 +72,10 @@ aggiungere `--no-setup`, poi collegare il progetto o accettare l'invito.
 `Scripts`, gli eseguibili `.exe` e i wrapper `.cmd`; gli hook Codex usano Node
 e non richiedono `/bin/sh`. WSL è un ambiente Linux separato.
 
-La CI copre installazione bloccata, aggiornamento/rollback, MCP e hook con
-autenticazione e consolidamento sintetici: non prova abbonamenti reali né
-consensi nativi. Setup verifica versione, login, autorizzazione hook, Docker
-o endpoint remoto effettivi. I percorsi non verificati vanno dichiarati.
+Su Windows nativo verifica installazione, aggiornamento, ripristino, MCP e
+hook. Registra le versioni di Windows e del client provate. Setup controlla
+l’accesso, i permessi degli hook e Docker o il server remoto. Con account
+simulati restano da verificare l’abbonamento e i consensi nell’app.
 
 <a id="first-installation-directly-on-a-vps"></a>
 ## Prima installazione direttamente su VPS

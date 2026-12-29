@@ -5,6 +5,7 @@ import subprocess
 import threading
 import time
 import tomllib
+import xml.etree.ElementTree as ET
 from hashlib import sha256
 from pathlib import Path
 
@@ -522,6 +523,22 @@ def test_readme_quick_starts_are_bilingual_concise_and_release_pinned():
     assert italian.index("## Inizia qui") < italian.index("## Cosa ottieni")
     assert "enable and verify off-record capture" in normalized_english
     assert "attiva e verifica la modalità off-record" in normalized_italian
+
+
+@pytest.mark.parametrize(("readme", "language"), [("README.md", "en"), ("README.it.md", "it")])
+def test_readme_banner_matches_language_and_beta_version(readme, language):
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    _, _, beta = version.partition("-beta.")
+    banner = f"docs/assets/solo-founder.{language}.svg"
+    svg = ET.parse(ROOT / banner).getroot()
+    assert svg.get("{http://www.w3.org/XML/1998/namespace}lang") == language
+    title = svg.findtext("{http://www.w3.org/2000/svg}title")
+    assert title and f"![{title}]({banner})" in (ROOT / readme).read_text(encoding="utf-8")
+    if beta:
+        assert f"Beta {beta}" in title
+        assert f"BETA {beta}" in [
+            node.text for node in svg.iter("{http://www.w3.org/2000/svg}text")
+        ]
 
 
 def test_distribution_contains_the_complete_apache_2_license():

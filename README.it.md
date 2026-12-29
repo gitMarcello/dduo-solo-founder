@@ -1,155 +1,178 @@
 [EN · English](README.md) · [**IT · Italiano**](README.it.md)
 
-# dDuo Solo Founder
+# ![dDuo Solo Founder · Beta 7 — Un progetto dura più di una chat.](docs/assets/solo-founder.it.svg)
 
-**Dai a Codex e Claude Code una memoria di progetto ispirata alla memoria umana.**
+**dDuo Solo Founder** dà a **Codex e Claude Code** una memoria per ogni progetto.
+Quando apri una nuova chat puoi riprendere le attività in corso, ritrovare le
+decisioni già prese e risalire alle conversazioni in cui sono cambiate.
 
-dDuo ritrova le informazioni pertinenti attraverso gli **embedding** e le
-consolida durante il **«sonno»**: rielabora le conversazioni per conservare
-decisioni, lezioni e ricordi utili nelle chat successive.
+> **Un caso reale · Se ripeto una scansione, cosa posso scartare?**
+>
+> Solo la bozza. I salvataggi già confermati devono arrivare a termine.
+> Dopo tre mesi di modifiche alla fotocamera di un’app, Solo Founder ha fornito
+> questa regola aggiornata a una nuova chat.
 
-In più, mette a disposizione una **dashboard del progetto**: mentre lavori in
-chat, l'assistente può creare e aggiornare task, organizzare piani, epic e
-sprint e tenere ordinati backlog e attività completate. Nella stessa dashboard
-puoi consultare la memoria e capire quanto contesto e quali consumi aggiunge dDuo.
+<details>
+<summary>Come abbiamo verificato il recupero</summary>
 
-Il sistema gira **sul tuo computer o sul tuo server**, con una memoria separata
-per ogni progetto, utilizzabile da solo o con il tuo team. La ricerca semantica
-utilizza gli embedding delle API OpenAI.
+Abbiamo confrontato le **15 revisioni** del ricordo sulla fotocamera con
+20 scambi in 11 conversazioni, dal 23 luglio al 25 ottobre 2026.
+Il 28 ottobre la revisione 15 era nel contesto fornito alla nuova chat.
+Per verificare che l’app rispetti la regola serve un collaudo del salvataggio.
+
+Questo caso interno, qui riassunto in forma anonima, precede la Beta 7.
+
+</details>
 
 ## Inizia qui
 
+La [Beta 7 è open source](https://github.com/gitMarcello/dduo-solo-founder/releases/tag/v0.2.0-beta.7).
+Puoi [installarla nel tuo progetto](#installa-dduo-per-questo-progetto) senza invito
+o [ospitare la memoria su una VPS](#progetti-remoti). Per [entrare in un progetto condiviso](#entra-in-un-progetto-condiviso) usa l’invito del gestore.
+
+Con le impostazioni predefinite, anche in locale, chi ospita la memoria usa
+**un abbonamento Codex o Claude** per consolidare i ricordi e **una chiave API
+OpenAI** per gli embedding, che permettono di cercare per significato.
+Gli embedding si pagano a consumo. [Costi e stime](docs/pricing.it.md)
+
+<details>
+<summary>Cosa serve e quali dati escono dal computer</summary>
+
+Per la memoria locale servono macOS o Windows nativo, Git, una
+[versione compatibile di Node.js](#requisiti), Docker Desktop e il client scelto.
+Per una nuova installazione da terminale o in VS Code serve prima la CLI
+ufficiale dello stesso client. [Verifica la compatibilità](docs/platform-support.it.md)
+
+Il tuo computer o server conserva la memoria. Con le impostazioni predefinite
+OpenAI riceve le richieste di ricerca e i testi da indicizzare. Per aggiornare
+i ricordi, dDuo invia a Codex o Claude gli scambi da elaborare, i ricordi
+pertinenti e gli estratti selezionati dei materiali del progetto.
+[Trattamento dei dati e modalità off-record](docs/privacy.it.md#cosa-lascia-lhost)
+
+</details>
+
 ### Installa dDuo per questo progetto
 
-Apri **il progetto su cui vuoi lavorare** in Codex o Claude Code e incolla:
+Apri in Codex o Claude Code **la cartella del tuo progetto** e incolla questo messaggio.
 
 ```text
 Installa questo plugin nel progetto e guidami nella configurazione:
 https://github.com/gitMarcello/dduo-solo-founder/tree/v0.2.0-beta.7
 ```
 
-L'assistente segue le
-[istruzioni d'installazione](docs/installation.it.md#instructions-for-the-installing-agent)
-e la [guida di sicurezza](SECURITY.it.md) della release: non serve un prompt lungo.
+L’assistente segue la [procedura di installazione](docs/installation.it.md#instructions-for-the-installing-agent)
+e le [indicazioni di sicurezza](SECURITY.it.md). Se manca qualcosa, ti guida in Setup.
+Inserisci le credenziali solo nella schermata privata. Poi [ricarica il client](docs/installation.it.md#required-handoff)
+e apri una nuova chat nello stesso progetto.
 
 <details>
-<summary>Preferisci il terminale? Comando di installazione</summary>
+<summary>Installa dDuo da terminale per Codex CLI o Claude Code</summary>
 
-Eseguilo dalla root del tuo progetto. Servono Node.js 22.23.4+, 24.22.1+ o 26.12.1+ e Git:
+Esegui i comandi dalla cartella del progetto. `--yes` conferma l’installazione.
+Per usare dDuo in Claude Code sostituisci `--only codex` con `--only claude`.
+
+**macOS**
 
 ```bash
-dduo_install_dir="$(mktemp -d)"
-git clone --depth 1 --branch v0.2.0-beta.7 https://github.com/gitMarcello/dduo-solo-founder.git "$dduo_install_dir"
-"$dduo_install_dir/install.sh" --only codex --project-root "$PWD" --yes
-# Usa invece --only claude per installare Claude Code.
+dduo_install_dir="$(mktemp -d)" &&
+git clone --depth 1 --branch v0.2.0-beta.7 https://github.com/gitMarcello/dduo-solo-founder.git "$dduo_install_dir" &&
+"$dduo_install_dir/install.sh" --only codex --surface cli --project-root "$PWD" --yes
 ```
 
-Su Windows nativo, usa PowerShell:
+**Windows nativo · PowerShell**
 
 ```powershell
 $dduoInstallDir = Join-Path ([IO.Path]::GetTempPath()) ("dduo-" + [guid]::NewGuid())
 git clone --depth 1 --branch v0.2.0-beta.7 https://github.com/gitMarcello/dduo-solo-founder.git $dduoInstallDir
-node (Join-Path $dduoInstallDir 'bin/install.mjs') --only codex --project-root (Get-Location).Path --yes
+if ($LASTEXITCODE -eq 0) {
+  node (Join-Path $dduoInstallDir 'bin/install.mjs') --only codex --surface cli --project-root (Get-Location).Path --yes
+}
 ```
 
 </details>
 
-L'assistente esegue l'installazione e apre Setup. Completa le azioni mostrate,
-poi segui le indicazioni per il riavvio. Vedi i [requisiti](#requisiti).
+Hai già dDuo? Vedi [aggiornamento e ripristino](docs/update.it.md) o [disinstallazione](docs/uninstall.it.md).
 
-### Crea la prima memoria direttamente su una VPS
+## Cosa ottieni
 
-La prima memoria può nascere sulla VPS, senza Docker locale. L'assistente
-segue la [procedura VPS senza browser](docs/platform-support.it.md).
+- **Memoria che si aggiorna.** Durante il «sonno», un processo ispirato al
+  consolidamento della memoria umana, dDuo rielabora gli scambi conclusi.
+  Quando una scelta cambia, puoi consultare sia la nuova regola sia le revisioni precedenti.
+- **Continuità tra client.** Codex e Claude Code possono ritrovare nello stesso
+  progetto i ricordi pertinenti alla richiesta. Ogni progetto ha archivi separati.
+- **Lavoro organizzato.** Dalla chat puoi preparare un piano, raggruppare le
+  attività in Epic e organizzare Sprint. Il manuale operativo conserva le
+  procedure che usi da solo o con il team.
+- **Una dashboard consultabile.** Controlla fonti, attività aperte, contesto
+  fornito e consumi. Chi gestisce il progetto può creare backup cifrati.
+
+Per provarlo, scegli una decisione che hai già rivisto. Dopo il consolidamento,
+apri una nuova chat e chiedi «Quale regola vale adesso? Mostrami la fonte e
+cosa è cambiato». Confronta la risposta con la cronologia nella dashboard.
+
+## Requisiti
+
+| Dove lavori | Cosa serve |
+| --- | --- |
+| Computer | macOS o Windows nativo, Git, Codex o Claude Code e Node.js 22.23.4+, 24.22.1+ o 26.12.1+ nelle rispettive serie. L’installer prepara `uv`. |
+| Memoria locale | Anche Docker Desktop in esecuzione. |
+| Memoria su VPS | Linux con systemd, Docker Compose, Git, Node.js e una CLI per il consolidamento. Per un progetto leggero occorrono 1 vCPU, 1 GiB di RAM, 2 GiB di swap persistente su disco e 5 GiB liberi per Docker dopo lo swap. |
+
+Ogni progetto aggiuntivo richiede RAM e spazio propri. La Beta supporta le CLI di Codex e Claude Code.
+Per Codex Desktop vedi [come ricaricare il client](docs/installation.it.md#required-handoff).
+Le estensioni VS Code richiedono ancora un [collaudo nella chat grafica](docs/platform-support.it.md).
+
+## Progetti remoti
+
+### Entra in un progetto condiviso
+
+Nel checkout Git autorizzato usa l'invito al posto del prompt di installazione locale.
+Il codice monouso ti collega alla memoria esistente. Ti servono accessi separati
+a Git e al tuo client. Docker e le credenziali per elaborare i ricordi restano sul server.
+Tieni privati i [link alla dashboard remota](docs/remote-teams.it.md#invite-a-project-member).
+Chi li riceve ha i tuoi permessi fino alla scadenza, al massimo sette giorni dopo la creazione.
+
+<details>
+<summary>Crea la prima memoria direttamente su una VPS</summary>
+
+Segui la [procedura VPS senza browser](docs/platform-support.it.md#first-installation-directly-on-a-vps) o incolla questo messaggio nella chat del progetto.
 
 ```text
 Crea la prima memoria dDuo di questo progetto direttamente su VPS e collega
 questo computer da remoto. Preserva eventuali memorie esistenti, verifica i
-requisiti del server e segui questa procedura. Chiedimi solo dati e decisioni mancanti:
+requisiti del server e segui la procedura indicata. Chiedimi solo dati e decisioni mancanti.
 https://github.com/gitMarcello/dduo-solo-founder/blob/v0.2.0-beta.7/docs/platform-support.it.md
 ```
 
-### Sposta un progetto dDuo esistente su una VPS
+</details>
 
-Incollalo nella chat del progetto esistente. Gli altri progetti mantengono
-la propria configurazione.
+<details>
+<summary>Sposta un progetto dDuo esistente su una VPS</summary>
+
+Incolla il messaggio nella chat del progetto. Tieni le credenziali fuori dalla chat.
+Anche in modalità off-record gli scambi restano nel registro e nei backup cifrati.
 
 ```text
 Sposta su una VPS condivisa la memoria dDuo esistente di questo progetto.
 Prima di trattare credenziali infrastrutturali, attiva e verifica la modalità off-record.
 Verifica un backup di recupero, tieni private le credenziali e mantieni
 una sola memoria scrivibile. Segui le procedure di trasferimento e recupero
-della release; chiedimi solo dati mancanti e decisioni necessarie:
+della release. Chiedimi solo dati mancanti e decisioni necessarie.
 https://github.com/gitMarcello/dduo-solo-founder/blob/v0.2.0-beta.7/docs/remote-teams.it.md
 https://github.com/gitMarcello/dduo-solo-founder/blob/v0.2.0-beta.7/docs/backup-and-recovery.it.md
 ```
 
-### Entra in un progetto già condiviso
+</details>
 
-Nel checkout Git autorizzato usa l'invito al posto del prompt di installazione locale.
-Il codice monouso del gestore ti collega alla memoria esistente senza Docker locale o
-credenziali VPS. L'accesso alla memoria non concede accesso Git.
+## Verifiche e documentazione
 
-## Cosa ottieni
+La [verifica locale della Beta 7](https://github.com/gitMarcello/dduo-solo-founder/pull/10)
+descrive le prove su macOS e i client simulati. Il [test tra client diversi](tests/test_cross_client_e2e.py)
+controlla la consegna del ricordo con risultati di ricerca simulati.
+La qualità delle risposte su progetti reali richiede una valutazione separata.
 
-- **Continuità del progetto:** ritrovi decisioni, vincoli e lezioni pertinenti
-  tra una chat e l'altra, con fonti e cronologia delle revisioni.
-- **Lavoro organizzato:** discuti l'obiettivo; l'assistente può proporre un Plan,
-  raggruppare attività in Epic, pianificare Sprint e tenere separati Backlog
-  e archivio, con Task e link leggibili.
-- **Procedure condivise:** raccogli le regole di test, rilascio e lavoro in un
-  Manuale operativo versionato, utile sia da solo sia in team.
-- **Una dashboard consultabile:** leggi i ricordi, segui il lavoro, controlli
-  il contesto fornito e le misurazioni d'uso, e gestisci i backup cifrati di recupero.
-
-Per esempio: «Riprendiamo da dove eravamo e proponimi il prossimo passo»,
-«Trasforma questa idea in un piano» oppure «Cosa abbiamo già deciso sull'accesso
-degli utenti?».
-
-## Requisiti
-
-| Scenario | Minimo |
-| --- | --- |
-| VPS condivisa | Linux con systemd, 1 vCPU, 1 GiB RAM, 2 GiB di swap persistente su disco, 5 GiB liberi nello storage Docker dopo lo swap |
-
-Su macOS o Windows nativo servono Node.js 22.23.4+, 24.22.1+ o 26.12.1+, Git e il client supportato;
-la memoria locale usa anche Docker Desktop. Non imponiamo requisiti hardware locali.
-L'installer prepara `uv`. Chi ospita la memoria fornisce una chiave API OpenAI
-per gli embedding (ricerca semantica) e **un solo** login in abbonamento
-supportato: Codex oppure Claude. La prima chat supportata del progetto stabilisce
-la preferenza per il sonno; prima di ogni consolidamento l'host la verifica e
-può usare l'altro abbonamento già verificato sull'host solo se quello preferito
-non è disponibile. I collaboratori usano il proprio accesso al client di chat e
-i servizi di memoria del gestore.
-
-Il minimo VPS vale per un solo progetto leggero. Ogni progetto aggiuntivo
-mantiene uno stack completo e richiede quindi RAM e spazio ulteriori.
-`remote-host` verifica l'host reale prima di cambiare l'autorità del progetto.
-
-## Documentazione
-
-- [Installazione e onboarding](docs/installation.it.md)
-- [Piattaforme e avvio diretto su VPS](docs/platform-support.it.md)
-- [Registro di accettazione lifecycle VS Code](docs/vscode-lifecycle-validation.it.md)
-- [Progetti remoti e team](docs/remote-teams.it.md)
-- [Lavoro: Sprint, Backlog e storico](docs/work.it.md)
-- [Architettura](docs/architecture.it.md)
-- [Motore della memoria](docs/memory-engine.it.md)
-- [Backup e recupero](docs/backup-and-recovery.it.md)
-- [Binding dei client e aggiornamenti](docs/client-binding-and-updates.it.md)
-- [Risoluzione dei problemi](docs/troubleshooting.it.md)
-- [Sicurezza](SECURITY.it.md) e [privacy](docs/privacy.it.md)
-- [Guida completa in italiano](docs/guida-completa-dduo-solo-founder.md)
-- [Contributi e gate di rilascio](CONTRIBUTING.it.md)
-
-## Stato del progetto
-
-[v0.2.0-beta.7](https://github.com/gitMarcello/dduo-solo-founder/releases/tag/v0.2.0-beta.7)
-è una Beta per sviluppatori invitati. Usa il formato Agent Plugins 1.0 con
-adapter CLI nativi per Codex e Claude Code su macOS e Windows, o un host Linux
-per la memoria. Le integrazioni ufficiali VS Code usano lo stesso adapter, ma
-richiedono una prova reale nella chat grafica prima di poter essere dichiarate
-supportate: hook pronti e manifest standard non provano il lifecycle completo.
-Gli altri client restano disabilitati. Vedi i [confini di verifica](docs/platform-support.it.md).
-
-Distribuito con [licenza Apache 2.0](LICENSE).
+- [Guida completa](docs/guida-completa-dduo-solo-founder.md) · [Installazione](docs/installation.it.md) · [Risoluzione dei problemi](docs/troubleshooting.it.md)
+- [Motore della memoria](docs/memory-engine.it.md) · [Architettura](docs/architecture.it.md) · [Sprint, backlog e storico](docs/work.it.md)
+- [Progetti remoti e team](docs/remote-teams.it.md) · [Collegamento dei client](docs/client-binding-and-updates.it.md) · [Backup e recupero](docs/backup-and-recovery.it.md)
+- [Sicurezza](SECURITY.it.md) · [Privacy](docs/privacy.it.md) · [Collaudo VS Code](docs/vscode-lifecycle-validation.it.md)
+- [Contribuire ed eseguire i test](CONTRIBUTING.it.md) · [Novità](CHANGELOG.md) · [Licenza Apache 2.0](LICENSE)

@@ -112,12 +112,16 @@ mai il Task autorevole.
 <a id="team-and-authority-boundary"></a>
 ## Team e autorità
 
-In modalità remota tutte le route, tranne health e due scambi monouso,
-richiedono un bearer o una sessione browser specifica del progetto. Un bearer
-identifica membro e dispositivo; viene salvato solo il suo hash SHA-256. Un
-ticket browser valido cinque minuti viene scambiato con un cookie di sette
-giorni, specifico del progetto, `HttpOnly`, `Secure`, `SameSite=Strict`.
-Rimuovere un membro revoca tutte le sue credenziali dispositivo e browser.
+L’accesso remoto usa un token del dispositivo o una sessione browser del
+progetto. Il token identifica membro e dispositivo. Il server ne conserva
+solo l’hash SHA-256.
+
+Il client può generare un [link privato alla dashboard](remote-teams.it.md#invite-a-project-member)
+riutilizzabile per sette giorni. Il browser scambia il token del link con
+un cookie di progetto `HttpOnly`, `Secure` e `SameSite=Strict`. La sessione
+scade al più tardi insieme al link. I client precedenti possono ancora
+usare un ticket monouso valido cinque minuti per aprire una sessione.
+La revoca del membro o del dispositivo invalida i relativi link e sessioni.
 
 Le capacità sono **Gestore dell'infrastruttura** e **Membro del progetto**.
 Entrambi lavorano sullo stesso stato e possono consultare l'osservabilità del

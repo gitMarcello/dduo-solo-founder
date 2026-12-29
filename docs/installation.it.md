@@ -2,39 +2,40 @@
 
 # Installazione
 
-Su macOS e Windows nativi servono Node.js 22.23.4+, 24.22.1+ o 26.12.1+, Git e il client selezionato.
-Le nuove installazioni CLI o VS Code richiedono anche la CLI standalone ufficiale
-Codex o Claude Code della stessa famiglia, per gestire il pacchetto e il sonno
-persistente sull'host della memoria. La sola estensione non basta. Preparare la
-CLI mancante soltanto nell'onboarding autorizzato: l'installer dDuo non la
-installa. Le installazioni Codex Desktop esistenti possono mantenere il runtime scelto.
-Docker Desktop serve soltanto per la memoria locale. Dopo una conferma,
-l'agente esegue il setup; i collaboratori remoti non richiedono Docker locale.
-Vedere [Piattaforme](platform-support.it.md#windows) per i confini di verifica.
+Per un nuovo progetto locale, apri la cartella in Codex o Claude Code e
+incolla il [prompt di installazione](../README.it.md#installa-dduo-per-questo-progetto).
+Se hai ricevuto un [invito](remote-teams.it.md#invite-a-project-member), segui
+le istruzioni nella copia autorizzata del progetto. L’agente ti chiede una
+conferma per installare dDuo. Setup mostra i passaggi ancora necessari.
+Tieni le credenziali fuori dalla chat.
 
-Una VPS richiede Linux con systemd, 1 GiB RAM fisica, 1 vCPU, 2 GiB di swap
-persistente su disco e 5 GiB liberi nello storage Docker dopo lo swap. Root e
-Docker condividono il filesystem; senza swap servono 7 GiB prima del setup.
-L'agente autorizzato prepara lo swap mancante; preflight e hosting verificano
-le risorse prima di cambiare autorità. Seguire il [runbook VPS](platform-support.it.md).
+## Prima di iniziare
 
-Il pacchetto Agent Plugins 1.0 condivide `plugin.json`, `skills/` e `mcp.json`.
-L'installer aggiunge l'adapter scelto da `it.dduo.client-support/`. Solo Codex
-e Claude Code sono supportati: trovare il manifest non abilita altri client.
+- **Sul computer** servono macOS o Windows nativo, Git, il client scelto e
+  Node.js 22.23.4+, 24.22.1+ o 26.12.1+ nelle rispettive serie.
+  Per una nuova installazione da terminale o in VS Code installa prima la CLI
+  ufficiale dello stesso client. La sola estensione non basta. Chi usa già
+  Codex Desktop può mantenere il runtime scelto.
+- **Per la memoria locale** avvia Docker Desktop. Con le impostazioni predefinite
+  servono una chiave API OpenAI per gli embedding e un abbonamento Codex o Claude
+  per il consolidamento. Consulta [costi](pricing.it.md) e [trattamento dei dati](privacy.it.md).
+- **Per un progetto condiviso** Docker e le credenziali che servono a elaborare
+  i ricordi sono sul server. Ti serve l’accesso al tuo client di chat.
+- **Per una nuova VPS Linux** prevedi almeno 1 vCPU, 1 GiB di RAM fisica,
+  2 GiB di swap persistente su disco e 5 GiB liberi per Docker dopo lo swap.
+  La radice del sistema e Docker devono condividere il filesystem. Se manca
+  lo swap servono 7 GiB liberi prima di iniziare. Segui la [procedura VPS](platform-support.it.md#first-installation-directly-on-a-vps)
+  prima di cambiare il server che gestisce le scritture.
 
-Per un’integrazione ufficiale VS Code installare lo stesso adapter selezionato
-con `--only codex --surface vscode` oppure `--only claude --surface vscode`,
-ricaricare VS Code e aprire una nuova conversazione
-grafica. Il flag seleziona istruzioni di riparazione precise; non certifica da
-solo il lifecycle. Seguire il [registro di accettazione VS Code](vscode-lifecycle-validation.it.md)
-prima di promettere il supporto IDE a un altro utente.
+Dopo l’installazione segui i [passaggi per il tuo client](#required-handoff).
+In VS Code è necessaria una [verifica nella chat grafica](vscode-lifecycle-validation.it.md).
 
 <a id="select-the-path-from-the-request"></a>
 ## Scegliere il percorso dalla richiesta
 
 Non c'è un wizard aggiuntivo né una preferenza locale/remoto globale:
 
-- **Nuovo progetto locale:** usare il [prompt README](../README.it.md)
+- **Nuovo progetto locale:** usare il [prompt del README](../README.it.md#installa-dduo-per-questo-progetto)
   e completare Setup.
 - **Nuovo progetto direttamente su VPS:** creare lì la prima memoria, poi
   collegare il computer. Seguire la [sequenza headless](platform-support.it.md#first-installation-directly-on-a-vps).
@@ -63,6 +64,11 @@ le CLI standalone.
 
 <a id="instructions-for-the-installing-agent"></a>
 ## Istruzioni per l'agente che installa
+
+Il pacchetto Agent Plugins 1.0 condivide `plugin.json`, `skills/` e `mcp.json`.
+L’installer aggiunge l’adapter scelto da `it.dduo.client-support/`.
+Solo Codex e Claude Code dispongono di adapter. Installare l’eventuale CLI
+mancante solo con l’autorizzazione dell’utente.
 
 Leggere questa guida e [SECURITY.it.md](../SECURITY.it.md). Spiegare brevemente
 cosa aggiunge dDuo e quali prerequisiti mancano, quindi raccogliere una conferma.

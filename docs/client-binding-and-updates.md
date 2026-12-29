@@ -29,10 +29,10 @@ bearer is stored with mode `0600` outside Git; the server persists only its
 hash. Moving or restoring a repository changes its binding authority and
 requires another explicit approval.
 
-The permanent bearer is sent only in the `Authorization` header. The dashboard
-command exchanges it for a five-minute one-time ticket and then for a
-project-specific secure browser session. Revoking a member revokes that
-member's devices and browser sessions.
+The permanent device bearer travels only in the `Authorization` header.
+For a remote dashboard, the command creates a [private, reusable link](remote-teams.md#invite-a-project-member)
+valid for seven days. Anyone with the link can access the project with your
+permissions. To add a collaborator, issue a separate one-time invitation.
 
 ## Agent Plugins package and native adapters
 
@@ -74,10 +74,10 @@ remains in the bound project stack and project-scoped host configuration.
 Every dDuo hook, MCP process and launcher request declares its release and wire
 protocol. A project server accepts compatible protocol versions even when the
 client release differs. An incompatible request returns HTTP `426` with a safe
-instruction to install a compatible official version and apply the client
-reload boundary: a complete Codex restart plus new chat, or a new Claude
-session. The response is advisory only: it contains no executable URL, trust
-key, checksum or permission grant and cannot start an update.
+instruction to install a compatible official version and follow the
+[client reload steps](installation.md#required-handoff). The response is advisory only.
+It contains no executable URL, trust key, checksum or permission grant and
+cannot start an update.
 
 Browser traffic is negotiated by the dashboard bundle and is not mistaken for
 a plugin client. Unknown or newer plugin release strings remain usable when the
@@ -124,9 +124,10 @@ for explicit recovery. The frozen file is retired only after successful commit.
 
 ## Client reload boundary
 
-Codex Desktop caches local plugin packages outside the chat. After a Codex
+Codex Desktop caches local plugin packages outside the chat. After a Desktop
 installation or update, fully restart the app, finish any Setup action and open
-one new chat in the same project folder. Claude needs only a new session. First
+one new chat in the same project folder. For either CLI start a new session. In VS Code,
+reload the window and open a new graphical chat. First
 activation or remote rebind without a client update requires only a fresh
 chat/session. Normal project work and temporary memory outages do not require
 either.

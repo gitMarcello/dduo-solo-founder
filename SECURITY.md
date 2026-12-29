@@ -22,9 +22,9 @@ one transaction. It never uses `sudo` and never deletes project Docker volumes
 as part of a normal install or update. Review and trust the source before
 running it, including `--dry-run`: that option still executes the repository's
 code and is not a sandbox. Checksums detect mismatches within a distribution,
-not the authenticity of a malicious fork. A successful Codex update requires a complete
-app restart and then a new chat; Claude requires a new session. An
-already-running client cannot reload replaced hooks, skills or MCP processes.
+not the authenticity of a malicious fork. After updating, follow the
+[client reload steps](docs/installation.md#required-handoff) to load the
+new hooks, skills and MCP server in a fresh project chat.
 
 The Beta package follows Agent Plugins 1.0 for its portable `plugin.json`,
 `skills/` and `mcp.json`. Codex and Claude Code are the only supported clients.
@@ -48,14 +48,20 @@ checkout, changing its canonical root or reusing its descriptor requires an
 explicit move, restore or rebind. A remote checkout accepts only canonical
 HTTPS endpoints and never falls back to local Docker.
 
-A remote descriptor contains no secret. The device bearer and approval for the
-exact root/project/endpoint fingerprint live outside Git in private files; the
-server stores only token hashes. Invitation prompts are single-project and
-one-time and contain no VPS, SSH, OpenAI or Codex credential. Dashboard access
-exchanges the bearer for a short-lived ticket and a project-specific
-`HttpOnly`, `Secure`, `SameSite=Strict` cookie. The two capabilities are Gestore
-dell'infrastruttura and Membro del progetto; only the manager controls invites,
-revocation, manual publication, backup and authority transfer.
+The remote descriptor contains no secrets. The device keeps its bearer
+and the approval for the exact root, project and endpoints in private files
+outside Git. The server stores only token hashes.
+
+- **Invitation.** A one-time invitation grants access to one project and
+  contains no VPS, SSH, OpenAI or Codex credentials.
+- **Remote dashboard link.** Anyone with this reusable link can access the
+  project with the issuer’s permissions for up to seven days. Keep it out of
+  issues, screenshots and logs. Signing out ends the browser session but
+  leaves the link valid. If exposed, the manager can revoke the associated
+  device or member. [Remote access and revocation](docs/remote-teams.md#invite-a-project-member)
+
+The infrastructure manager controls invitations, revocation, manual publication,
+backups and transfers. Project members can use memory and Work.
 
 The host CLI bridge uses a high-entropy master bearer and derives a different
 token for each project container. It listens on a dynamic host port only so
@@ -72,11 +78,11 @@ granted only by the user through Codex's native trust review. dDuo never edits
 or bypasses that trust state.
 
 For a fresh VPS, use `--headless`, `remote-preflight` and `init --headless`.
-Enter the embeddings key through hidden input and authenticate with
-`login-codex --device-auth` in the private project Codex home. Keep keys, login
-codes and manager tokens out of chat, logs and command arguments. Off-record
-mode requires an initialized session and does not erase its audit history;
-it is not a substitute for private credential input or native user consent.
+Enter the embeddings key through hidden input and sign in with
+`login-codex --device-auth` or `login-claude` in the project’s private profile.
+Keep keys, login codes and manager tokens out of chat, logs and command arguments.
+[Off-record mode](docs/privacy.md#capture-and-off-record-mode) requires an
+initialized session and retains turns in audit records and encrypted backups.
 
 The last operational manual received from an authenticated remote response may
 be cached in a private `0600` file. It is HMAC-authenticated with the project

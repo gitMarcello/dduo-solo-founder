@@ -50,7 +50,7 @@ Qdrant top-48 è una finestra tecnica di candidati; non promette 48 memorie nel
 contesto. La consegna dipende dalle 9.000 unità del Founder Brief, condivise con
 manuale, profilo, Plan, Task, passaggi di consegne e stato di salute.
 
-Work è stato autorevole PostgreSQL, distinto dalle memorie. Recupero e sleep
+PostgreSQL conserva lo stato di Work separatamente dai ricordi. Recupero e sonno
 non assegnano Task, avviano Sprint o spostano lavoro: servono operazioni
 esplicite, versionate e idempotenti. Il lavoro concluso resta consultabile
 fuori dal briefing attivo. Vedi [Work](work.it.md) per chiusure Sprint e storico.
@@ -159,14 +159,17 @@ Solo questi errori lasciano un job sleep in attesa:
 | `dependency_unavailable` | Riprova dopo il ripristino della dipendenza locale mancante. |
 | `invalid_model_output` | Conserva il gruppo di turni e riprova dopo il fallimento della validazione. |
 
-Non ci sono fallback generativi automatici su API, cambi di provider o blocchi
-della chat interattiva. PostgreSQL conserva il gruppo originale fino al
-consolidamento o alla sua rimozione esplicita da parte dell'utente.
+Il consolidamento in attesa lascia libera la chat. Se prima dell’output
+manca l’accesso o l’eseguibile preferito, l’host può usare l’altro abbonamento
+già verificato. Non cambia provider per aggirare un limite, un timeout o
+un risultato non valido e non passa ad API generative a pagamento.
+PostgreSQL conserva il gruppo originale fino al consolidamento o alla
+rimozione richiesta dall’utente.
 
 ## Revisioni e provenienza
 
 Le memorie hanno gruppi e revisioni. Sostituire un fatto crea una revisione;
 quelle precedenti restano consultabili. `explain_memory` restituisce turni,
 ID dei messaggi, artefatti e catena delle revisioni. Ogni modifica validata
-raggiunge Qdrant tramite un outbox idempotente: l'indice può essere ricostruito
+raggiunge Qdrant tramite una coda di uscita idempotente. L’indice può essere ricostruito
 da PostgreSQL senza perdere la storia semantica.

@@ -18,20 +18,24 @@ Non inizializzare una memoria sostitutiva. Vedere [Installazione](installation.i
 
 ## 2. Cosa viene chiesto davvero
 
-Su macOS e Windows servono Node.js 22.23.4+, 24.22.1+ o 26.12.1+, Git e il client scelto; per la memoria
-locale serve anche Docker Desktop. Il gestore fornisce chiave OpenAI embeddings
-e un solo login in abbonamento per consolidare: Codex oppure Claude. La prima
-chat supportata del progetto stabilisce la preferenza; l'host la verifica prima
-di ogni passaggio e può usare l'altro abbonamento già verificato sull'host solo
-quando quello preferito non è disponibile. L'installer prepara `uv`, non Docker
-o le CLI dei client.
+Su macOS o Windows nativo installa Git, il client scelto e Node.js 22.23.4+,
+24.22.1+ o 26.12.1+ nelle rispettive serie. Per la memoria locale avvia Docker
+Desktop. L’installer prepara `uv`. Docker e le eventuali CLI ufficiali richieste
+vanno installati a parte.
 
-Setup mostra solo le azioni mancanti e rispetta l'approvazione nativa degli
-hook. Dopo installazione/aggiornamento Codex, chiudere completamente e riaprire
-l'app, poi avviare una nuova chat; con Claude basta una nuova sessione.
-Attivare un progetto senza aggiornare il client richiede solo una nuova
-sessione. Un profilo vuoto richiede obiettivi e lavoro attuale, senza dati demo.
-Il rifiuto dell'attivazione viene rispettato.
+Con le impostazioni predefinite, chi ospita la memoria usa una chiave API
+OpenAI per gli embedding e un abbonamento Codex o Claude per il consolidamento.
+La prima chat supportata del progetto determina la preferenza. La guida al
+[motore della memoria](memory-engine.it.md) spiega quando dDuo può usare
+un altro abbonamento già verificato.
+
+Setup mostra le azioni mancanti, compresi gli eventuali consensi per gli hook.
+Dopo l’installazione o l’aggiornamento [ricarica il client](installation.it.md#required-handoff).
+Riavvia Codex Desktop, avvia una nuova sessione da terminale o ricarica la finestra
+di VS Code. Apri una nuova chat nello stesso progetto. Per attivare un progetto
+senza aggiornare il client basta una nuova sessione. Se il profilo è vuoto,
+dDuo chiede obiettivi e lavoro in corso. Rispetta il rifiuto dell’attivazione
+e non crea dati dimostrativi.
 
 Le credenziali restano fuori da Git. I collaboratori ricevono token dispositivo
 revocabili, non credenziali server. I backup di recupero includono volutamente
@@ -179,10 +183,12 @@ il segreto condiviso. Seguire l'esatta [sequenza](remote-teams.it.md#move-the-au
 <a id="13-cosa-dimostra-la-qualita-del-runtime"></a>
 ## 11. Verifiche e limiti
 
-La CI copre backend, frontend, browser, Compose, distribuzione e installazione,
-aggiornamento, rollback, MCP e hook nativi. L'autenticazione sintetica non prova
-consenso reale, TLS esterno o quote provider. Verificare la readiness effettiva
-e dichiarare i passaggi non testati. Vedere [Piattaforme](platform-support.it.md)
+Le [verifiche della Beta 7](https://github.com/gitMarcello/dduo-solo-founder/pull/10)
+si sono svolte in locale su macOS. Il resoconto riporta 2.193 test Python
+più due controlli di configurazione iniziale, 147 test del frontend e
+14 scenari in Chromium. I test dei client usavano account simulati. L’accesso
+in abbonamento, i consensi nell’app, le chat grafiche e il TLS di una VPS
+pubblica richiedono verifiche separate. Vedi [Piattaforme](platform-support.it.md)
 e [Contribuire](../CONTRIBUTING.it.md).
 
 <a id="14-limiti-onesti-della-v1"></a>

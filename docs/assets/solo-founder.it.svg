@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xml:lang="it" width="1200" height="410" viewBox="0 0 960 328" role="img" aria-labelledby="title">
+  <title id="title">dDuo Solo Founder · Beta 7 — Un progetto dura più di una chat.</title>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-weight: 600 }
+    .ink { fill: #101c30 }
+    .accent { fill: #095c99 }
+    .sky { stop-color: #f8fbff }
+    .titanium { stop-color: #e2ebf5 }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #f0f6ff }
+      .accent { fill: #83caff }
+      .sky { stop-color: #243d5c }
+      .titanium { stop-color: #101e33 }
+    }
+    @media (max-width: 560px) {
+      .rule { display: none }
+      .brand { transform: translate(37px, 94px) scale(1.46) }
+      .edition { font-size: 21px }
+      .headline { transform: translate(35px, 181px) scale(1.09) }
+      .art { transform: translate(565px, 27px) scale(1.17) }
+    }
+  </style>
+  <defs>
+    <radialGradient id="background" cx="85%" cy="0" r="95%">
+      <stop class="sky" stop-color="#f8fbff"/>
+      <stop offset="1" class="titanium" stop-color="#e2ebf5"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="328" rx="8" fill="url(#background)"/>
+  <rect class="rule accent" x="44" y="94" width="29" height="2"/>
+  <g class="brand" transform="translate(85 104)">
+    <text class="ink" font-size="26" letter-spacing="-1" textLength="215" lengthAdjust="spacingAndGlyphs">dDuo Solo Founder</text>
+    <text class="edition accent" x="232" y="-2" font-size="17" letter-spacing="2">BETA 7</text>
+  </g>
+  <g class="headline" transform="translate(43 183)" font-size="60" letter-spacing="-3">
+    <text class="ink">Un progetto dura</text>
+    <text class="accent" y="65">più di una chat.</text>
+  </g>
+  <g class="art" transform="translate(540 17) scale(1.26)" fill="none">
+    <defs>
+      <linearGradient id="sf-glass" x1="0" x2=".95" y1=".24" y2=".79">
+        <stop stop-color="#f8fcff" stop-opacity=".85"/><stop offset=".46" stop-color="#afc7e9" stop-opacity=".33"/>
+        <stop offset=".7" stop-color="#fff" stop-opacity=".77"/><stop offset="1" stop-color="#76b6dc" stop-opacity=".34"/>
+      </linearGradient>
+      <linearGradient id="sf-side">
+        <stop stop-color="#718dac"/><stop offset=".03" stop-color="#fcfeff"/><stop offset=".12" stop-color="#b3c9df"/>
+        <stop offset=".42" stop-color="#8ba5c4"/><stop offset=".465" stop-color="#fcfeff"/>
+        <stop offset=".51" stop-color="#97b1cb"/><stop offset=".96" stop-color="#c5e0f6"/><stop offset="1" stop-color="#6b90b7"/>
+      </linearGradient>
+      <linearGradient id="sf-flow">
+        <stop stop-color="#235396" stop-opacity="0"/><stop offset=".25" stop-color="#3459cc"/>
+        <stop offset=".63" stop-color="#0878d7"/><stop offset=".88" stop-color="#469ed3"/>
+        <stop offset="1" stop-color="#66add4" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="sf-bloom">
+        <stop stop-color="#fff"/><stop offset=".15" stop-color="#e5faff"/>
+        <stop offset=".4" stop-color="#6ad9ff" stop-opacity=".57"/><stop offset="1" stop-color="#0070e8" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="sf-blur" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+      <g id="sf-sheet">
+        <path d="M56 69v4q0 3 6 6l83 38q9 4.5 19 0l92-41q6-3 6-7v-4L158 95Z" fill="url(#sf-side)" stroke="#7197c4" stroke-width=".6"/>
+        <path d="M62 63L153 22Q163 17 173 22L256 59Q269 65 256 71L164 113Q154 117 144 113L62 75Q50 69 62 63Z" fill="url(#sf-glass)" stroke="#7899be" stroke-width=".8"/>
+        <path d="M59 66Q55 71 65 75L145 111Q154 115 163 111L255 70Q262 67 261 64" stroke="#fff" stroke-width="1.5"/>
+        <path d="M63 64L154 23Q162 19 172 23L255 60" stroke="#fff" stroke-width="1.25"/>
+        <path d="M78 69L162 31M96 77L181 39M115 86L200 48M134 94L219 56M153 103L238 65" stroke="#557ba7" stroke-width=".6" opacity=".23"/>
+      </g>
+      <g id="sf-light"><circle r="19" fill="url(#sf-bloom)"/><ellipse rx="6" ry="3.3" fill="#087bd3" stroke="#fff" stroke-width="1.3"/><ellipse rx="2.8" ry="1.5" fill="#eaffff"/></g>
+    </defs>
+    <path d="M55 166L161 123L268 164L149 217Z" filter="url(#sf-blur)" fill="#577fac" opacity=".22"/>
+    <g opacity=".87">
+      <use xlink:href="#sf-sheet" y="88"/>
+      <path d="M7 187C76 197 119 173 158 155L228 124" stroke="url(#sf-flow)" stroke-width="1.6"/>
+      <use xlink:href="#sf-light" x="158" y="155"/>
+    </g>
+    <path d="M158 155V111" stroke="#368de7" stroke-width="1.8"/>
+    <g opacity=".96">
+      <use xlink:href="#sf-sheet" y="44"/>
+      <path d="M0 94C67 80 114 130 158 111L218 84" stroke="url(#sf-flow)" stroke-width="1.55"/>
+      <use xlink:href="#sf-light" x="158" y="111"/>
+    </g>
+    <path d="M158 111V67" stroke="#0468cb" stroke-width="2"/>
+    <use xlink:href="#sf-sheet"/>
+    <g stroke="url(#sf-flow)" stroke-linecap="round">
+      <path d="M0 35C61 31 107 84 158 67S236 14 310 21" stroke-width=".8" opacity=".47"/>
+      <path d="M0 44C67 40 112 86 158 67S237 20 310 27" stroke-width=".9" opacity=".71"/>
+      <path d="M0 54C71 45 112 88 158 67L220 39Q254 23 310 33" stroke-width="1.9"/>
+      <path d="M0 65C77 49 116 88 158 67S234 26 310 40" opacity=".76"/>
+      <path d="M0 76C78 51 115 90 158 67S227 28 310 47" opacity=".45"/>
+    </g>
+    <use xlink:href="#sf-light" x="158" y="67"/>
+    <g opacity=".92"><circle cx="158" cy="67" r="13" fill="url(#sf-bloom)"/></g>
+  </g>
+</svg>
