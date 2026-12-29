@@ -19,19 +19,22 @@ Never initialize a replacement for an existing project. See
 
 ## 2. Setup and credentials
 
-macOS and Windows need Node.js 22.23.4+, 24.22.1+ or 26.12.1+, Git and the selected client; local memory
-also needs Docker Desktop. The host supplies an OpenAI embeddings key and one
-official subscription login for consolidation: Codex or Claude. The first
-supported project chat establishes the preference; the host verifies it before
-each pass and can use the other already-verified host subscription only when
-the preferred provider is unavailable. The installer prepares `uv`, not Docker
-or client CLIs.
+On native macOS or Windows, install Git, your client and Node.js 22.23.4+,
+24.22.1+ or 26.12.1+ within those release lines. For local memory, start
+Docker Desktop. The installer prepares `uv`. Install Docker and any required
+standalone client CLI separately.
 
-Setup requests only missing actions and respects native hook approval. After
-installing/updating Codex, fully quit and reopen it, then start a new chat;
-Claude needs a new session. Activation without a client update needs only a
-fresh session. An empty profile prompts for project goals and current work;
-onboarding creates no demo data. Declined activation stays declined.
+By default, the host uses an OpenAI API key for embeddings and a Codex or
+Claude subscription for consolidation. The first supported project chat sets
+the preference. See [how dDuo selects a subscription](memory-engine.md) for
+the conditions under which it can use another verified login.
+
+Setup requests only outstanding actions, including any native hook approval.
+After installing or updating, [reload your client](installation.md#required-handoff).
+Restart Codex Desktop, start a new CLI session or reload the VS Code window.
+Open a new chat in the same project. Activation without a client update needs
+only a fresh session. With an empty profile, dDuo asks about goals and current
+work. It respects a declined activation and creates no demo data.
 
 Credentials stay outside Git. Collaborators receive revocable project device
 tokens, not server credentials. Recovery bundles intentionally contain project
@@ -163,10 +166,11 @@ secret. Follow the exact [transfer sequence](remote-teams.md#move-the-authoritat
 
 ## 11. Verification and limits
 
-CI covers backend, frontend, browser, Compose, distribution and native
-installation/update/rollback, MCP and hooks. Synthetic authentication tests
-do not prove real account consent, external VPS TLS or provider quotas.
-Verify actual readiness and report untested steps. See
+The [Beta 7 release checks](https://github.com/gitMarcello/dduo-solo-founder/pull/10)
+ran locally on macOS. The report lists 2,193 Python tests plus two onboarding
+checks, 147 frontend tests and 14 Chromium scenarios. The client tests used
+simulated accounts. Real subscription access, in-app consent, graphical chat
+support and TLS on a public VPS require separate verification. See
 [Platform support](platform-support.md) and [Contributing](../CONTRIBUTING.md).
 
 Outages or provider limits can delay memory; retry storage is bounded.

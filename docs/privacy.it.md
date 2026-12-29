@@ -80,8 +80,13 @@ esatto in attesa.
 I descrittori nel repository contengono identità ed endpoint HTTPS, non segreti.
 I bearer dispositivo sono file privati; il server conserva solo gli hash.
 Gli inviti monouso contengono repository plugin, ID progetto, endpoint e codice,
-mai credenziali VPS/SSH/provider. Per la dashboard il bearer diventa un ticket
-breve e un cookie sicuro del progetto; non inserire token permanenti negli URL.
+mai credenziali VPS, SSH o dei provider.
+
+I [link alla dashboard remota](remote-teams.it.md#invite-a-project-member) contengono
+un token browser privato, riutilizzabile per sette giorni. Il token permanente
+del dispositivo non compare nell’URL. Dopo l’accesso la pagina rimuove il
+token browser dalla barra degli indirizzi. Il link originale resta nella chat
+e consente l’accesso con i tuoi permessi fino alla scadenza o alla revoca.
 
 L'accesso ordinario non distribuisce ai collaboratori le credenziali OpenAI o
 Codex dell'host. Il bridge privato rifiuta connessioni esterne a loopback e reti

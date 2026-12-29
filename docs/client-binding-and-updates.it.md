@@ -23,9 +23,10 @@ radice, ID e endpoint API/dashboard. Il bearer dispositivo è conservato fuori
 da Git con permessi `0600`; il server ne conserva solo l'hash. Spostare o
 ripristinare il repository richiede l'approvazione del nuovo binding.
 
-Il bearer permanente viaggia solo nell'header `Authorization`. Il comando
-dashboard lo scambia con un ticket monouso di cinque minuti e poi una sessione
-browser sicura del progetto. Revocare un membro revoca dispositivi e sessioni.
+Il token permanente del dispositivo viaggia solo nell’header `Authorization`.
+Per la dashboard remota, il comando genera un [link privato riutilizzabile](remote-teams.it.md#invite-a-project-member)
+valido sette giorni. Chi lo riceve può accedere con i tuoi permessi.
+Per aggiungere un collaboratore genera un invito personale monouso.
 
 <a id="agent-plugins-package-and-native-adapters"></a>
 ## Pacchetto Agent Plugins e adapter nativi
@@ -61,8 +62,8 @@ rimane quindi nello stack del progetto e nella configurazione host privata.
 Hook, MCP e launcher dichiarano release e protocollo. Il server accetta versioni
 release diverse quando il protocollo è compatibile. In caso contrario risponde
 HTTP `426`, indicando di installare una versione ufficiale compatibile e
-ricaricare il client: riavvio completo Codex e nuova chat, oppure nuova sessione
-Claude. La risposta non contiene URL eseguibili, chiavi di fiducia, checksum o
+seguire i [passaggi per il client](installation.it.md#required-handoff).
+La risposta non contiene URL eseguibili, chiavi di fiducia, checksum o
 permessi e non può avviare un aggiornamento.
 
 Il bundle dashboard negozia separatamente il traffico browser. Una release
@@ -106,7 +107,8 @@ il recupero esplicito. Il file congelato viene ritirato solo dopo il commit.
 Codex Desktop conserva il pacchetto al di fuori della singola chat. Dopo
 installazione o aggiornamento occorre chiudere completamente e riaprire l'app,
 completare le azioni Setup necessarie e aprire una nuova chat nella cartella.
-Claude richiede una nuova sessione. Prima attivazione o rebind senza
+Per entrambe le CLI basta una nuova sessione. In VS Code ricaricare la
+finestra e aprire una nuova chat grafica. Prima attivazione o rebind senza
 aggiornamento richiedono solo una nuova chat/sessione; uso normale e problemi
 temporanei della memoria non richiedono riavvii.
 

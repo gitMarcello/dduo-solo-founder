@@ -2,33 +2,32 @@
 
 # Installation
 
-On native macOS and Windows, install Node.js 22.23.4+, 24.22.1+ or 26.12.1+, Git and the selected client.
-New CLI or VS Code installations also require that family's official standalone
-Codex or Claude Code CLI for package management and durable sleep on the memory
-host. An extension alone is not this prerequisite. Prepare a missing CLI only
-within authorized onboarding; the dDuo installer does not install it. Existing
-Codex Desktop installations can keep their selected runtime.
-Docker Desktop is required only for local memory. After one installation
-confirmation, the agent performs setup; remote collaborators need no local
-Docker. See [platform support](platform-support.md#windows) for verification boundaries.
+For a new local project, open the project folder in Codex or Claude Code
+and paste the [installation prompt](../README.md#install-dduo-for-this-project).
+If a manager invited you, follow the [invitation](remote-teams.md#invite-a-project-member)
+in your authorized checkout. The agent asks for one installation confirmation.
+Setup shows any remaining steps. Keep credentials out of chat.
 
-A VPS needs Linux with systemd, 1 GiB physical RAM, 1 vCPU, 2 GiB persistent
-disk-backed swap and 5 GiB free Docker storage after swap. Root and Docker
-share one filesystem; without swap, reserve 7 GiB before setup. The authorized
-agent prepares missing swap; preflight and hosting verify resources before
-changing authority. Follow the [VPS runbook](platform-support.md).
+## Before you start
 
-The Agent Plugins 1.0 package shares `plugin.json`, `skills/` and `mcp.json`.
-The installer adds the selected native adapter from `it.dduo.client-support/`.
-Only Codex and Claude Code are supported; discovering the manifest does not
-enable other clients.
+- **On your computer** you need native macOS or Windows, Git, your chosen
+  client and Node.js 22.23.4+, 24.22.1+ or 26.12.1+ within those release lines.
+  For a new CLI or VS Code installation, install the matching official standalone
+  CLI first. The extension alone is insufficient. Existing Codex Desktop
+  installations can keep their selected runtime.
+- **For local memory** start Docker Desktop. By default the host uses an OpenAI
+  API key for embeddings and a Codex or Claude subscription for consolidation.
+  See [costs](pricing.md) and [data handling](privacy.md).
+- **For a shared project** the server provides Docker and the credentials
+  for memory processing. You still need access to your own chat client.
+- **For a new Linux VPS** allow at least 1 vCPU, 1 GiB of physical RAM, 2 GiB
+  of persistent disk-backed swap and 5 GiB free for Docker after swap.
+  Root and Docker must share a filesystem. If you have no swap, reserve 7 GiB
+  before setup. Follow the [VPS requirements and steps](platform-support.md#first-installation-directly-on-a-vps)
+  before changing which host holds the writable memory.
 
-For an official VS Code integration, install the same selected adapter with
-`--only codex --surface vscode` or `--only claude --surface vscode`, reload
-VS Code and open a new graphical conversation. The
-flag selects precise repair instructions; it does not itself certify lifecycle
-delivery. Follow the [VS Code acceptance record](vscode-lifecycle-validation.md)
-before promising IDE support to another user.
+Use the [client checklist](#required-handoff) after installation. VS Code
+requires [a separate check in a graphical chat](vscode-lifecycle-validation.md).
 
 ## Select the path from the request
 
@@ -61,6 +60,11 @@ their chat client, not a local sleep login. The installer does not install
 Docker or either standalone CLI.
 
 ## Instructions for the installing agent
+
+The Agent Plugins 1.0 package shares `plugin.json`, `skills/` and `mcp.json`.
+The installer adds the selected native adapter from `it.dduo.client-support/`.
+Only Codex and Claude Code have adapters. Install a missing client CLI only
+with the user's authorization.
 
 Read this guide and [SECURITY.md](../SECURITY.md). Briefly explain what dDuo
 adds and which prerequisites are missing, and collect one confirmation. Use a

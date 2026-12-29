@@ -81,8 +81,12 @@ Repository descriptors hold project identity and canonical HTTPS endpoints,
 not credentials. Device bearers live in private files; the server stores only
 their hashes. One-time invitations contain the plugin repository, project ID,
 endpoints and an enrollment code, never VPS/SSH/provider credentials.
-Dashboard access exchanges the bearer for a short-lived ticket and secure
-project cookie; do not put permanent tokens in URLs.
+
+[Remote dashboard links](remote-teams.md#invite-a-project-member) include a private
+browser token that can be reused for seven days. The permanent device bearer
+stays out of the URL. The dashboard removes the browser token from the address
+bar after sign-in. The original link remains in the chat and grants access with
+your permissions until it expires or the device or member is revoked.
 
 Collaborators do not receive the host's OpenAI or Codex credentials through
 ordinary access. The private host bridge rejects peers outside loopback and

@@ -110,12 +110,15 @@ rebuildable; a task search hit is never treated as an authoritative Task row.
 
 ## Team and authority boundary
 
-Remote mode requires a bearer or a project-specific browser session for every
-route except health and the two one-time exchanges. A bearer identifies one
-member and device; only its SHA-256 hash is persisted. A five-minute browser
-ticket is exchanged for a seven-day, project-specific `HttpOnly`, `Secure`,
-`SameSite=Strict` cookie. Removing a member revokes all of that member's device
-and browser credentials.
+Remote access uses a device bearer or a project-specific browser session.
+The bearer identifies a member and device. The server stores only its SHA-256 hash.
+
+The client can issue a [private dashboard link](remote-teams.md#invite-a-project-member)
+that remains reusable for seven days. The browser exchanges the link token for
+a project-specific `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The session
+expires no later than the link. Older clients can still exchange a one-time
+ticket within five minutes of issue. Revoking a device or member invalidates
+the associated links and browser sessions.
 
 The two remote capabilities are **Gestore dell'infrastruttura** and **Membro
 del progetto**. Both can work with the same project state and inspect team

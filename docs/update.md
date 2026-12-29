@@ -9,8 +9,8 @@ hook message.
 
 After one confirmation, the installer verifies the package, protects projects,
 prepares the runtime side by side and updates the selected adapter transactionally.
-It opens Setup unless `--no-setup` or `--headless` is selected. Fully restart
-Codex and open a new chat; Claude needs only a new session.
+It opens Setup unless `--no-setup` or `--headless` is selected. Follow the
+[reload steps for your client](installation.md#required-handoff).
 
 ## Node.js security prerequisite
 
@@ -24,8 +24,8 @@ First update Node on each workstation and memory host, then run the explicitly
 selected dDuo installer **using that patched executable**. Updating a PATH alias
 alone does not repair existing hooks: their commands contain the absolute Node
 path selected during installation. The dDuo update regenerates those commands
-and rebuilds local project images. Verify the installed adapter, restart Codex
-or start a new Claude session, and verify the active dashboard image contains
+and rebuilds local project images. Verify the installed adapter, reload the client
+and verify the active dashboard image contains
 Brotli 1.2.1 or newer. A VPS must be updated on that host as well. This change
 does not automatically install Node or alter a third-party client's runtime.
 
@@ -88,8 +88,8 @@ installation, never project databases, configuration, backups or Docker volumes.
 4. Complete only the actions still shown by Setup.
 5. Let the agent run `check_setup`; do not accept a success claim without that
    result.
-6. Fully quit and reopen Codex, then open a new chat in the same folder; with
-   Claude, open a new session.
+6. Quit and reopen Codex Desktop, start a new CLI session or reload the
+   VS Code window. Open a new chat in the same folder.
 7. Verify memory status and Work before deleting any rollback snapshot.
 
 An API compatibility response can tell the user that the client is too old,
@@ -117,7 +117,8 @@ not project initialization.
      --project-root <project-directory> --yes
    ```
 
-5. If Codex was reinstalled, fully restart it; then open a fresh project chat.
+5. If you reinstalled the client, follow the
+   [reload steps](installation.md#required-handoff). Open a fresh project chat.
 
 The snapshot command verifies its manifest and archive checksums before
 replacing only the named project's PostgreSQL and Qdrant volumes. Use the
@@ -131,13 +132,13 @@ installed plugin package, client registrations, `~/.ssh`, arbitrary home files,
 OS keychains and its own recovery key. Restoring one project therefore cannot
 change the plugin installation used by another project.
 
-## Why Codex restart and a fresh session are mandatory
+<a id="why-codex-restart-and-a-fresh-session-are-mandatory"></a>
+## How the client loads an update
 
-Codex Desktop caches local plugin packages outside the individual chat, so an
-install or update requires a complete app restart and then a new chat. Claude
-loads the revision in a new session and does not require an app restart. This
-boundary prevents one conversation from mixing two releases and keeps
-observability and turn capture unambiguous.
+Codex Desktop caches plugins across chats. Quit and reopen the app before
+starting a new chat. Both CLIs load the revision in a new session. In VS Code,
+reload the window and start a graphical chat. This keeps the whole conversation
+and its saved turns on one release.
 
 See [Client binding and explicit updates](client-binding-and-updates.md) for
 package and binding contracts.

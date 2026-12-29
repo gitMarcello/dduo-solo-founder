@@ -21,9 +21,9 @@ in una transazione. Non usa `sudo` e non elimina volumi progetto durante un
 normale install/upgrade. Verifica e considera affidabile il sorgente prima di
 eseguirlo, anche con `--dry-run`: l'opzione esegue comunque codice del repository
 e non è una sandbox. I checksum rilevano incoerenze della distribuzione, non
-l'autenticità di un fork malevolo. Un aggiornamento Codex richiede riavvio
-completo dell'app e nuova chat; Claude una nuova sessione. Il client già aperto
-non può ricaricare hook, Skill o MCP sostituiti.
+l'autenticità di un fork malevolo. Dopo l’aggiornamento segui le
+[istruzioni per il tuo client](docs/installation.it.md#required-handoff)
+per caricare i nuovi hook, le skill e il server MCP in una nuova chat del progetto.
 
 Il pacchetto Beta usa Agent Plugins 1.0 con `plugin.json`, `skills/` e
 `mcp.json`. Codex e Claude Code sono gli unici client supportati. I loro hook
@@ -47,14 +47,21 @@ la radice canonica o riusarne il descrittore richiede move, restore o rebind
 esplicito. Un checkout remoto accetta soltanto HTTPS canonico e non ripiega su
 Docker locale.
 
-Il descrittore remoto non contiene segreti. Bearer dispositivo e approvazione
-dell'impronta radice/progetto/endpoint vivono in file privati fuori da Git;
-il server conserva solo gli hash dei token. Gli inviti sono monouso, limitati
-al progetto e privi di credenziali VPS, SSH, OpenAI o Codex. La dashboard
-scambia il bearer con un ticket breve e un cookie progetto `HttpOnly`,
-`Secure`, `SameSite=Strict`. Il Gestore dell'infrastruttura controlla inviti,
-revoche, pubblicazione manuale, backup e trasferimenti; il Membro del progetto
-usa memoria e Work.
+Il descrittore remoto non contiene segreti. Il dispositivo conserva il
+token e l’approvazione della radice, del progetto e degli endpoint in file
+privati fuori da Git. Il server conserva solo gli hash dei token.
+
+- **Invito.** Vale per un singolo progetto ed è monouso. Non contiene
+  credenziali VPS, SSH, OpenAI o Codex.
+- **Link alla dashboard remota.** È riutilizzabile per sette giorni. Chi lo
+  riceve può accedere con i permessi di chi lo ha generato. Tienilo fuori
+  da issue, screenshot e log. Uscire dalla dashboard chiude la sessione
+  del browser, ma il link resta valido. In caso di esposizione, il gestore
+  può revocare il dispositivo o il membro associato.
+  [Accesso remoto e revoca](docs/remote-teams.it.md#invite-a-project-member)
+
+Il Gestore dell’infrastruttura controlla inviti, revoche, pubblicazione del
+manuale, backup e trasferimenti. Il Membro del progetto usa memoria e Work.
 
 Il bridge CLI host usa un bearer principale ad alta entropia e deriva un token
 diverso per ciascun container progetto. La porta host è dinamica per permettere
@@ -70,11 +77,11 @@ ufficiale e solo l'utente può concederla nella revisione nativa. dDuo non
 modifica o aggira la fiducia del client.
 
 Per una VPS nuova usa `--headless`, `remote-preflight` e `init --headless`.
-Inserisci la chiave embeddings tramite input nascosto e autentica con
-`login-codex --device-auth` nel Codex home privato del progetto. Chiavi, codici
-login e token gestore restano fuori da chat, log e argomenti dei comandi.
-La modalità off-record richiede una sessione inizializzata e non cancella
-l'audit: non sostituisce input privato o consenso nativo dell'utente.
+Inserisci la chiave per gli embedding nel campo protetto e accedi con
+`login-codex --device-auth` oppure `login-claude` nel profilo privato del progetto.
+Tieni chiavi, codici di accesso e token del gestore fuori da chat, log e
+argomenti dei comandi. La [modalità off record](docs/privacy.it.md#acquisizione-e-modalità-off-record)
+richiede una sessione inizializzata e conserva i turni nel registro e nei backup.
 
 L'ultimo manuale ottenuto da una risposta remota autenticata può essere salvato
 in cache privata `0600`, autenticata HMAC con il bearer e legata al progetto e

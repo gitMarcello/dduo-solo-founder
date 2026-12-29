@@ -6,7 +6,7 @@ L'utente sceglie una revisione verificata e ne chiede l'installazione. Server,
 dashboard e hook non possono scaricare o attivare release. Dopo una conferma,
 l'installer protegge i progetti, prepara il runtime affiancato e aggiorna
 l'adapter in transazione. Apre Setup salvo `--no-setup` o `--headless`.
-Codex richiede riavvio completo e nuova chat; Claude solo una nuova sessione.
+Seguire le [istruzioni per il proprio client](installation.it.md#required-handoff).
 
 ## Requisito di sicurezza Node.js
 
@@ -22,9 +22,8 @@ l'installer dDuo della revisione scelta **con quell'eseguibile corretto**.
 Cambiare solo il collegamento nel PATH non corregge gli hook esistenti: i loro
 comandi contengono il percorso assoluto del Node scelto all'installazione.
 L'aggiornamento dDuo rigenera quei comandi e ricostruisce le immagini locali.
-Verificare l'adapter installato, riavviare Codex o aprire una nuova sessione
-Claude e verificare che l'immagine dashboard attiva contenga Brotli 1.2.1 o
-successivo. Anche una VPS va aggiornata sul relativo host. Questa modifica
+Verificare l'adapter installato, ricaricare il client e verificare che l’immagine
+attiva della dashboard contenga Brotli 1.2.1 o successivo. Anche una VPS va aggiornata sul relativo host. Questa modifica
 non installa automaticamente Node né cambia il runtime dei client di terzi.
 
 L'API Python della memoria non installa un decoder Brotli e i wrapper JavaScript
@@ -85,8 +84,8 @@ database, backup o volumi del progetto.
 3. Chiedere l'aggiornamento all'agente attivo e approvare l'azione complessiva.
 4. Completare soltanto le azioni ancora mostrate da Setup.
 5. Fare verificare all'agente `check_setup` prima di dichiarare il successo.
-6. Chiudere completamente e riaprire Codex, poi aprire una nuova chat nella
-   stessa cartella; con Claude aprire una nuova sessione.
+6. Chiudere e riaprire Codex Desktop, avviare una nuova sessione da terminale
+   o ricaricare la finestra di VS Code. Aprire una nuova chat nella stessa cartella.
 7. Verificare memoria e Work prima di eliminare snapshot di rollback.
 
 La risposta di incompatibilità API non sceglie una revisione né esegue questi
@@ -111,8 +110,9 @@ Docker locale. Un cambio endpoint server richiede `remote-rebind`, non `init`.
      --project-root <DIRECTORY-PROGETTO> --yes
    ```
 
-5. Aprire una nuova chat nella cartella ripristinata, applicando il riavvio
-   Codex quando il pacchetto è stato reinstallato.
+5. Se il client è stato reinstallato, seguire le
+   [istruzioni per ricaricarlo](installation.it.md#required-handoff).
+   Aprire una nuova chat nella cartella ripristinata.
 
 Il comando verifica manifest e checksum prima di sostituire soltanto i volumi
 del progetto indicato. Se l'host è incerto o cambia computer/VPS, usare Full
@@ -123,10 +123,11 @@ e stato pendente hook/MCP del progetto. Esclude pacchetto plugin, registrazioni,
 l'installazione plugin degli altri progetti.
 
 <a id="why-codex-restart-and-a-fresh-session-are-mandatory"></a>
-## Perché servono riavvio Codex e nuova sessione
+## Come il client carica l’aggiornamento
 
-Codex Desktop mantiene la cache del pacchetto oltre la singola chat: il riavvio
-completo e la nuova chat caricano la revisione scelta. Claude la carica nella
-nuova sessione. Così una conversazione non mescola due release e registrazione
-dei turni e osservabilità restano coerenti. Vedere
+Codex Desktop conserva i plugin in cache tra una chat e l’altra. Chiudere e
+riaprire l’app prima di avviare una nuova chat. Le due CLI caricano la revisione
+in una nuova sessione. In VS Code ricaricare la finestra e avviare una nuova
+chat grafica. Così un’unica versione gestisce la conversazione e la registrazione
+degli scambi. Vedere
 [Binding e aggiornamenti](client-binding-and-updates.it.md).

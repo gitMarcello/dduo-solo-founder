@@ -9,12 +9,23 @@ persistenza, lifecycle client, installazione, recovery o isolamento.
 <a id="development-setup"></a>
 ## Ambiente di sviluppo
 
+Esegui i controlli in locale dalla radice di una copia di prova del repository,
+con una home isolata. L’esempio usa Bash, `uv`, una [versione compatibile di
+Node.js](docs/platform-support.it.md), npm e Docker Compose. Per i test nel
+browser serve Chromium di Playwright. Se manca, esegui `npx playwright install chromium`
+nella cartella `frontend` dopo `npm ci`.
+
 ```bash
-uv sync --extra dev --extra benchmark
-uv run ruff check backend tests benchmarks scripts
-uv run pytest
-cd frontend && npm ci && npm run lint && npm test && npm run build
-docker compose config
+uv sync --frozen --extra dev --extra benchmark
+uv run --no-sync ruff check backend tests benchmarks scripts migrations
+uv run --no-sync pytest
+node --test tests/*.test.mjs
+(
+  cd frontend &&
+  npm ci && npm run lint && npm test && npm run build &&
+  npm run test:browser:types && npm run test:browser
+)
+docker compose config --quiet
 ```
 
 I test Python impongono almeno il 95% di coverage con misurazione dei branch.
@@ -23,12 +34,12 @@ Le modifiche installer devono preservare dry-run, install/uninstall in home
 isolata, rollback transazionale, migrazione delle installazioni precedenti e checksum.
 `node scripts/generate-checksums.mjs` si esegue dopo l'ultima modifica sorgente.
 
-La matrice OS esercita installer con dipendenze bloccate, aggiornamento e
-rollback, MCP, hook e autenticazione/consolidamento sintetici su Linux, macOS
-e Windows. Mantenere copertura nativa `.exe`/`.cmd` e hook Node: un dry-run
-POSIX non sostituisce l'installazione Windows. I test VPS senza browser coprono
-`remote-preflight`, `init --headless`, login Codex privato e separazione tra
-bootstrap server e binding del computer remoto.
+Per le modifiche all’installer prova il runtime con dipendenze bloccate,
+l’aggiornamento, il ripristino, MCP e gli hook con account simulati. Indica
+i sistemi operativi verificati. Su Windows controlla l’avvio nativo di `.exe`,
+`.cmd` e degli hook Node. Su VPS Linux verifica `remote-preflight`,
+`init --headless`, l’accesso privato in abbonamento e la separazione fra la
+configurazione del server e il collegamento del computer.
 
 Le modifiche Sprint devono preservare un solo Sprint attivo, collocazione
 esplicita dei task, versioni ottimistiche, ricevute idempotenti e snapshot
@@ -36,9 +47,11 @@ compatte immutabili di chiusura. Non assegnare automaticamente task precedenti
 e non riscrivere gli esiti passati. Verificare filtri e isolamento nelle letture
 esatte, paginate e semantiche, compresi Plan conclusi e storico versionato.
 
-Le modifiche agli embeddings esterni devono superare anche
-`./scripts/e2e-live.sh` con una chiave OpenAI del maintainer. Il workflow
-`Live OpenAI E2E` usa un segreto repository protetto per lo stesso controllo.
+Per le modifiche agli embedding esterni serve anche una prova separata e
+autorizzata. `./scripts/e2e-live.sh` usa i client reali di Codex e Claude e
+una chiave OpenAI per gli embedding a consumo. All’uscita esegue
+`docker compose down -v`. Usa un progetto Compose di prova con volumi dedicati
+e una configurazione isolata dei client. Tieni la chiave fuori da Git e dai log.
 
 I test backup coprono cifratura autenticata, archivi malformati, hash completi,
 catalogo PostgreSQL, destinazioni fallite, race di generazione e retention.
@@ -82,7 +95,8 @@ un errore deve lasciare utilizzabile l'installazione precedente.
 
 Prima di creare un tag Beta:
 
-1. Aggiornare tutte le versioni, il changelog e la presentazione bilingue in
+1. Aggiornare tutte le versioni, incluse le immagini dei due README in `docs/assets/`,
+   il changelog e la presentazione bilingue in
    `.github/release-notes/<VERSION>.md`. La pubblicazione legge le note
    dall'archivio verificato, non dai riepiloghi automatici delle PR.
 2. Rigenerare `checksums.sha256` dopo l'ultima modifica.
@@ -98,9 +112,9 @@ ogni OS effettivamente provato. Setup verifica i prerequisiti del deployment;
 la promozione stabile richiede comunque l'accettazione con client reali.
 
 `VERSION` deve coincidere con il tag senza `v` iniziale; gli artefatti immutabili
-derivano da quel commit verificato. Dopo l'aggiornamento riavviare completamente
-Codex e aprire una nuova chat, oppure una nuova sessione Claude, per ricaricare
-plugin, hook e MCP.
+derivano da quel commit verificato. Dopo l’aggiornamento seguire le
+[istruzioni per il client scelto](docs/installation.it.md#required-handoff)
+per ricaricare plugin, hook e server MCP.
 
 <a id="pull-requests"></a>
 ## Pull request

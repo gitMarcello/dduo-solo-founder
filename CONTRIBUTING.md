@@ -9,12 +9,23 @@ isolation.
 
 ## Development setup
 
+Run these checks locally from the repository root in a disposable checkout
+with an isolated home. The example uses Bash, `uv`, a [supported Node.js
+version](docs/platform-support.md), npm and Docker Compose. The browser suite
+requires Playwright's Chromium. If it is missing, run `npx playwright install chromium`
+in `frontend` after `npm ci`.
+
 ```bash
-uv sync --extra dev --extra benchmark
-uv run ruff check backend tests benchmarks scripts
-uv run pytest
-cd frontend && npm ci && npm run lint && npm test && npm run build
-docker compose config
+uv sync --frozen --extra dev --extra benchmark
+uv run --no-sync ruff check backend tests benchmarks scripts migrations
+uv run --no-sync pytest
+node --test tests/*.test.mjs
+(
+  cd frontend &&
+  npm ci && npm run lint && npm test && npm run build &&
+  npm run test:browser:types && npm run test:browser
+)
+docker compose config --quiet
 ```
 
 Python tests enforce at least 95% coverage with branch measurement enabled.
@@ -23,12 +34,11 @@ Installer changes must retain dry-run, isolated-home install/uninstall,
 transaction rollback, legacy migration and checksum tests. Run
 `node scripts/generate-checksums.mjs` only after the final source change.
 
-The native OS matrix exercises the locked runtime installer, update/rollback,
-MCP, hooks and synthetic authentication/sleep on Linux, macOS and Windows.
-Preserve native Windows `.exe`/`.cmd` dispatch and Node hook coverage; do not
-substitute a POSIX-only dry run for the native installation. Headless VPS
-tests cover `remote-preflight`, `init --headless`, private Codex login and the
-separation between host bootstrap and remote workstation binding.
+For installer changes, test the locked runtime, update, rollback, MCP and
+hooks with simulated accounts. Record which operating systems you exercised.
+On Windows, verify native `.exe` and `.cmd` dispatch and Node hooks. For Linux
+VPS hosts, verify `remote-preflight`, `init --headless`, private subscription
+login and the separation between server setup and workstation binding.
 
 Sprint changes must preserve a single active Sprint, explicit task placement,
 optimistic version checks, idempotent mutation receipts, and compact immutable
@@ -36,9 +46,11 @@ closure metadata. Never auto-assign legacy tasks or rewrite past closure
 outcomes. Test placement and project isolation in exact, paginated and semantic
 reads, including completed Plans and versioned history.
 
-External embedding changes should also pass `./scripts/e2e-live.sh` with a
-maintainer-owned OpenAI key. The `Live OpenAI E2E` workflow provides the same
-gate through a protected repository secret.
+Changes to external embeddings also need a separate, authorized live check.
+`./scripts/e2e-live.sh` uses real Codex and Claude clients and a metered OpenAI
+embeddings key. It runs `docker compose down -v` on exit. Use a disposable
+Compose project with its own volumes and an isolated client setup. Keep the
+key out of Git and logs.
 
 Backup changes must test authenticated encryption, malformed archives, complete
 hash verification, PostgreSQL catalog validation, destination failure, write
@@ -85,7 +97,8 @@ leave the prior installation usable.
 
 Before tagging a Beta release:
 
-1. update every version surface, the changelog and the curated bilingual
+1. update every version surface, including both README banners in `docs/assets/`,
+   the changelog and the curated bilingual
    `.github/release-notes/<VERSION>.md` presentation; publication reads the
    notes from the verified source archive, not from generated PR summaries;
 2. regenerate `checksums.sha256` after the final source change;
@@ -101,8 +114,9 @@ tested. Setup validates deployment prerequisites; stable promotion still
 requires real-client acceptance checks.
 
 `VERSION` must match the tag without its leading `v`; build immutable artifacts
-from that reviewed commit. After updating, fully restart Codex and open a new
-chat, or start a new Claude session, to reload plugins, hooks and MCP.
+from that reviewed commit. After updating, follow the
+[reload steps for the selected client](docs/installation.md#required-handoff)
+to load the new plugins, hooks and MCP server.
 
 ## Pull requests
 

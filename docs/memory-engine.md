@@ -49,7 +49,7 @@ technical candidate window, not a promise to emit 48 items. Delivery is bounded
 instead by the 9,000-unit Founder Brief shared with the operational manual,
 profile, Plans, Tasks, handoffs and health state.
 
-Work is authoritative PostgreSQL state, separate from memories. Retrieval and
+PostgreSQL stores the authoritative Work state separately from memories. Retrieval and
 sleep never assign Tasks, start Sprints or move work; these require explicit,
 versioned, idempotent operations. Completed work stays accessible without
 entering the active briefing. See [Work](work.md) for Sprint closure and history.
@@ -156,9 +156,11 @@ Only these failure kinds leave a sleep job waiting:
 | `dependency_unavailable` | Exponential retry after a missing local dependency is repaired. |
 | `invalid_model_output` | Preserve the batch and retry after validation failure. |
 
-There is never an automatic generative API fallback, provider switch, or
-interactive-chat block. PostgreSQL retains the original batch until it is
-consolidated or the user explicitly removes it.
+Pending consolidation leaves the interactive chat available. If the preferred
+login or executable is unavailable before model output, the host may use its
+other verified subscription. It never switches providers to bypass a quota,
+timeout or invalid result, or falls back to paid generative APIs. PostgreSQL
+keeps the original batch until consolidation or explicit removal by the user.
 
 ## Revisions and provenance
 
